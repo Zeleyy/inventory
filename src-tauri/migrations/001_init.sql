@@ -1,9 +1,5 @@
 PRAGMA foreign_keys = ON;
 
--- ============================================================
--- 1. СПРАВОЧНИКИ
--- ============================================================
-
 CREATE TABLE categories (
     category_id INTEGER PRIMARY KEY AUTOINCREMENT,
     category_name TEXT NOT NULL UNIQUE,
@@ -62,10 +58,6 @@ CREATE TABLE user_roles (
 INSERT INTO user_roles (user_id, role_id) VALUES
     (0, 0);
 
--- ============================================================
--- 2. ТОВАРЫ И ОСТАТКИ
--- ============================================================
-
 CREATE TABLE products (
     product_id INTEGER PRIMARY KEY AUTOINCREMENT,
     sku TEXT NOT NULL UNIQUE,
@@ -119,10 +111,6 @@ CREATE TABLE stock_movements (
 
 CREATE INDEX idx_movements_product_date ON stock_movements(product_id, movement_date);
 CREATE INDEX idx_movements_warehouse_date ON stock_movements(warehouse_id, movement_date);
-
--- ============================================================
--- 3. ДОКУМЕНТЫ И ФИНАНСЫ
--- ============================================================
 
 CREATE TABLE documents (
     document_id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -211,10 +199,6 @@ CREATE TABLE notification_deliveries (
     error_text TEXT
 ) STRICT;
 
--- ============================================================
--- 5. АУДИТ (ЛОГИРОВАНИЕ)
--- ============================================================
-
 CREATE TABLE audit_log (
     log_id INTEGER PRIMARY KEY AUTOINCREMENT,
     timestamp INTEGER NOT NULL DEFAULT (CAST(unixepoch ('subsec') * 1000 AS INTEGER)),
@@ -234,10 +218,6 @@ CREATE INDEX idx_audit_timestamp ON audit_log(timestamp);
 CREATE INDEX idx_audit_user_time ON audit_log(user_id, timestamp);
 CREATE INDEX idx_audit_entity ON audit_log(entity_type, entity_id, timestamp);
 CREATE INDEX idx_audit_event ON audit_log(event_type, timestamp);
-
--- ============================================================
--- 6. СЛУЖЕБНЫЕ ТАБЛИЦЫ ДЛЯ ИМПОРТА
--- ============================================================
 
 CREATE TABLE import_sessions (
     session_id INTEGER PRIMARY KEY AUTOINCREMENT,
