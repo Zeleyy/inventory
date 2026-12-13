@@ -1,0 +1,69 @@
+.kpiGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: var(--spacing-xs);
+}
+
+.chartsGrid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: var(--spacing-sm);
+
+    @container (max-width: 900px) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.card {
+    padding: var(--spacing-md);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+}
+
+.muted {
+    font-size: 0.875rem;
+    opacity: 0.7;
+}
+
+.delta {
+    font-size: 0.875rem;
+    font-weight: 500;
+
+    &[data-positive="true"] {
+        color: var(--success);
+    }
+
+    &[data-positive="false"] {
+        color: var(--danger);
+    }
+}
+
+.barChart {
+    height: 180px;
+    padding-top: 16px;
+}
+
+.barCol {
+    flex: 1;
+    height: 100%;
+    justify-content: flex-end;
+}
+
+.bar {
+    width: 100%;
+    max-width: 40px;
+    background: var(--primary);
+    border-radius: 4px 4px 0 0;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+
+    th,
+    td {
+        padding: 10px 8px;
+        border-bottom: 1px solid var(--border-subtle);
+    }
+}

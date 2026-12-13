@@ -1,0 +1,33 @@
+[data-theme="light"] {
+    --bg-primary: var(--neutral-50);
+    --bg-secondary: var(--neutral-100);
+    --bg-surface: var(--neutral-200);
+    --bg-surface-hover: var(--neutral-300);
+
+    --primary: var(--orange-600);
+    --primary-hover: var(--orange-700);
+    --primary-active: var(--orange-500);
+
+    --accent: var(--cyan-400);
+    --accent-hover: var(--cyan-500);
+
+    --success: var(--green-400);
+
+    --error: var(--red-400);
+    --error-border: var(--red-600);
+
+    --text-primary: var(--neutral-900);
+    --text-secondary: var(--neutral-500);
+    --text-muted: var(--neutral-300);
+
+    --border-subtle: rgba(0, 0, 0, 0.08);
+    --border-strong: var(--neutral-300);
+
+    --scrollbar-track: transparent;
+    --scrollbar-thumb: rgba(0, 0, 0, 0.15);
+    --scrollbar-thumb-hover: rgba(0, 0, 0, 0.3);
+
+    --danger: var(--red-400);
+    --danger-hover: var(--red-500);
+    --danger-active: var(--red-600);
+}

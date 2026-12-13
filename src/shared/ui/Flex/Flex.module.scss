@@ -1,0 +1,144 @@
+@use "@/app/styles/index.scss" as *;
+
+.flex {
+    display: flex;
+
+    &--direction-row {
+        flex-direction: row;
+    }
+    &--direction-column {
+        flex-direction: column;
+    }
+
+    &--justify-flex-start {
+        justify-content: flex-start;
+    }
+    &--justify-center {
+        justify-content: center;
+    }
+    &--justify-space-between {
+        justify-content: space-between;
+    }
+    &--justify-flex-end {
+        justify-content: flex-end;
+    }
+
+    &--align-stretch {
+        align-items: stretch;
+    }
+    &--align-center {
+        align-items: center;
+    }
+    &--align-flex-start {
+        align-items: flex-start;
+    }
+    &--align-baseline {
+        align-items: baseline;
+    }
+    &--align-flex-end {
+        align-items: flex-end;
+    }
+
+    &--wrap-nowrap {
+        flex-wrap: nowrap;
+    }
+    &--wrap-wrap {
+        flex-wrap: wrap;
+    }
+    &--wrap-reverse {
+        flex-wrap: wrap-reverse;
+    }
+
+    &--gap-3xs {
+        gap: var(--spacing-3xs);
+    }
+    &--gap-2xs {
+        gap: var(--spacing-2xs);
+    }
+    &--gap-xs {
+        gap: var(--spacing-xs);
+    }
+    &--gap-sm {
+        gap: var(--spacing-sm);
+    }
+    &--gap-md {
+        gap: var(--spacing-md);
+    }
+    &--gap-lg {
+        gap: var(--spacing-lg);
+    }
+    &--gap-xl {
+        gap: var(--spacing-xl);
+    }
+
+    &--card-sm {
+        max-width: 200px;
+    }
+    &--card-md {
+        max-width: 300px;
+    }
+    &--card-lg {
+        max-width: 400px;
+    }
+    &--form-sm {
+        max-width: 600px;
+    }
+    &--form-md {
+        max-width: 700px;
+    }
+    &--form-lg {
+        max-width: 800px;
+    }
+    &--page-sm {
+        max-width: 1000px;
+    }
+    &--page-md {
+        max-width: 1200px;
+    }
+    &--page-lg {
+        max-width: 1600px;
+    }
+    &--full {
+        max-width: none;
+    }
+
+    &--container {
+        margin: 0 auto;
+    }
+
+    &--mt-xs {
+        margin-top: var(--spacing-xs);
+    }
+    &--mt-sm {
+        margin-top: var(--spacing-sm);
+    }
+    &--mt-md {
+        margin-top: var(--spacing-md);
+    }
+    &--mt-lg {
+        margin-top: var(--spacing-lg);
+    }
+    &--mt-xl {
+        margin-top: var(--spacing-xl);
+    }
+
+    &--mb-xs {
+        margin-bottom: var(--spacing-xs);
+    }
+    &--mb-sm {
+        margin-bottom: var(--spacing-sm);
+    }
+    &--mb-md {
+        margin-bottom: var(--spacing-md);
+    }
+    &--mb-lg {
+        margin-bottom: var(--spacing-lg);
+    }
+    &--mb-xl {
+        margin-bottom: var(--spacing-xl);
+    }
+
+    &--full-width {
+        width: 100%;
+    }
+}

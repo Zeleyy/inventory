@@ -1,0 +1,47 @@
+:root,
+[data-theme="dark"] {
+    --bg-primary: var(--neutral-900);
+    --bg-secondary: var(--neutral-800);
+    --bg-surface: var(--neutral-700);
+    --bg-surface-hover: var(--neutral-600);
+
+    --primary: var(--orange-600);
+    --primary-hover: var(--orange-700);
+    --primary-active: var(--orange-500);
+    --primary-subtle-bg: color-mix(in srgb, var(--primary) 15%, transparent);
+    --primary-subtle-border: color-mix(in srgb, var(--primary) 30%, transparent);
+
+    --accent: var(--cyan-500);
+    --accent-hover: var(--cyan-600);
+    --accent-subtle-bg: color-mix(in srgb, var(--accent) 15%, transparent);
+    --accent-subtle-border: color-mix(in srgb, var(--accent) 30%, transparent);
+
+    --success: var(--green-500);
+    --success-subtle-bg: color-mix(in srgb, var(--success) 15%, transparent);
+    --success-subtle-border: color-mix(in srgb, var(--success) 30%, transparent);
+
+    --error: var(--red-300);
+    --error-border: var(--red-500);
+    --error-subtle-bg: color-mix(in srgb, var(--error) 15%, transparent);
+    --error-subtle-border: color-mix(in srgb, var(--error) 30%, transparent);
+
+    --text-primary: var(--neutral-50);
+    --text-secondary: var(--neutral-300);
+    --text-muted: var(--neutral-400);
+    --text-on-accent: var(--neutral-50);
+    --text-on-primary: var(--neutral-900);
+    --text-on-danger: var(--neutral-50);
+
+    --border-subtle: rgba(255, 255, 255, 0.08);
+    --border-strong: var(--neutral-500);
+
+    --scrollbar-track: transparent;
+    --scrollbar-thumb: rgba(255, 255, 255, 0.15);
+    --scrollbar-thumb-hover: rgba(255, 255, 255, 0.3);
+
+    --danger: var(--red-300);
+    --danger-hover: var(--red-200);
+    --danger-active: var(--red-100);
+
+    --backdrop: rgba(0, 0, 0, 0.5);
+}

@@ -1,0 +1,79 @@
+.tableWrapper {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 0.9rem;
+
+    th,
+    td {
+        padding: var(--spacing-sm) var(--spacing-md);
+        border-bottom: 1px solid var(--border-subtle);
+        white-space: nowrap;
+    }
+
+    th {
+        font-weight: 600;
+        opacity: 0.8;
+    }
+
+    tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    tbody tr:hover {
+        background-color: var(--bg-secondary);
+    }
+}
+
+.badge {
+    display: inline-block;
+    padding: var(--spacing-3xs) var(--spacing-2xs);
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    border: 1px solid currentColor;
+
+    &[data-type="receipt"] {
+        color: var(--success);
+    }
+
+    &[data-type="writeoff"],
+    &[data-type="issue"] {
+        color: var(--danger);
+    }
+
+    &[data-type="transfer"] {
+        color: var(--accent);
+    }
+
+    &[data-type="inventory"] {
+        color: var(--warning);
+    }
+}
+
+.qty {
+    font-weight: var(--font-weight-semibold);
+    font-variant-numeric: tabular-nums;
+
+    &[data-positive="true"] {
+        color: var(--success);
+    }
+
+    &[data-positive="false"] {
+        color: var(--danger);
+    }
+}
+
+.link {
+    &:hover {
+        color: var(--primary);
+        text-decoration: underline;
+    }
+}

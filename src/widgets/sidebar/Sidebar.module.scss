@@ -1,0 +1,27 @@
+.sidebar {
+    padding: var(--spacing-xs);
+    border-right: 1px solid var(--border-subtle);
+    width: 196px;
+}
+
+.nav {
+    &--shrink {
+        flex-shrink: 1;
+        overflow-y: auto;
+    }
+}
+
+.navButton {
+    justify-content: flex-start;
+
+    &--active {
+        color: var(--text-on-primary);
+        background-color: var(--primary);
+        font-weight: var(--font-weight-medium);
+
+        &:hover {
+            color: var(--text-on-primary);
+            background-color: var(--primary);
+        }
+    }
+}
