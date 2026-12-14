@@ -1,1 +1,1 @@
-export { updateWarehouseModal as default } from "./UpdateWarehouseModal";
+export { UpdateWarehouseModal as default } from "./UpdateWarehouseModal";

@@ -1,5 +1,5 @@
 import styles from "./ProcurementPage.module.scss";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { Button, Flex, Input, Select, SpinnerLoader } from "@/shared/ui";
 import { useProducts } from "@/entities/product";
@@ -48,11 +48,9 @@ export const ProcurementPage = () => {
         reason: string;
     } | null>(null);
 
-    useEffect(() => {
-        if (products.length > 0 && !products.some((p) => p.product_id === selectedProductId)) {
-            setSelectedProductId(products[0].product_id);
-        }
-    }, [products, selectedProductId]);
+    const effectiveProductId = products.some((p) => p.product_id === selectedProductId)
+        ? selectedProductId
+        : (products[0]?.product_id ?? null);
 
     const filteredProducts = useMemo(() => {
         const query = search.trim().toLowerCase();
@@ -62,7 +60,8 @@ export const ProcurementPage = () => {
         );
     }, [products, search]);
 
-    const product = products.find((p) => p.product_id === selectedProductId) ?? products[0] ?? null;
+    const product =
+        products.find((p) => p.product_id === effectiveProductId) ?? products[0] ?? null;
 
     const activeId = product?.product_id ?? 0;
     const { data: weeklySales = [] } = useProductWeeklySales(activeId, 10);

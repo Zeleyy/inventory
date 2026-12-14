@@ -3,7 +3,7 @@ import type { ModalComponentProps } from "@/shared/lib/stores";
 import { Button, Flex, InputLabel, Modal } from "@/shared/ui";
 import { useCreateWarehouse } from "@/entities/warehouse";
 
-export const createWarehouseModal = ({ onClose }: ModalComponentProps<"createWarehouse">) => {
+export const CreateWarehouseModal = ({ onClose }: ModalComponentProps<"createWarehouse">) => {
     const { mutate: createWarehouse, isPending } = useCreateWarehouse();
 
     const [draft, setDraft] = useState({

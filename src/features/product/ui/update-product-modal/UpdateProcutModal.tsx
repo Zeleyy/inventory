@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { ModalComponentProps } from "@/shared/lib/stores";
 import { Button, Flex, InputLabel, Modal, Select, SpinnerLoader } from "@/shared/ui";
 import { useProduct, useUpdateProduct } from "@/entities/product";
@@ -27,21 +27,22 @@ export const UpdateProductModal = ({
         minOrderQty: "1",
     });
 
-    useEffect(() => {
-        if (product) {
-            setDraft({
-                sku: product.sku,
-                productName: product.product_name,
-                categoryId: product.category_id !== null ? String(product.category_id) : "",
-                supplierId: product.supplier_id !== null ? String(product.supplier_id) : "",
-                purchasePrice: String(product.purchase_price),
-                salePrice: String(product.sale_price),
-                unit: product.unit,
-                minStock: String(product.min_stock),
-                minOrderQty: String(product.min_order_qty),
-            });
-        }
-    }, [product]);
+    const [filledFor, setFilledFor] = useState<number | null>(null);
+
+    if (product && filledFor !== productId) {
+        setFilledFor(productId);
+        setDraft({
+            sku: product.sku,
+            productName: product.product_name,
+            categoryId: product.category_id !== null ? String(product.category_id) : "",
+            supplierId: product.supplier_id !== null ? String(product.supplier_id) : "",
+            purchasePrice: String(product.purchase_price),
+            salePrice: String(product.sale_price),
+            unit: product.unit,
+            minStock: String(product.min_stock),
+            minOrderQty: String(product.min_order_qty),
+        });
+    }
 
     const handleUpdate = () => {
         if (!product) return;

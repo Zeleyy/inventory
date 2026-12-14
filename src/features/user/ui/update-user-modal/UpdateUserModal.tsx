@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { ModalComponentProps } from "@/shared/lib/stores";
 import { Button, Flex, InputLabel, Modal, Select, SpinnerLoader } from "@/shared/ui";
 import { useUser, useUpdateUser, useRoles } from "@/entities/user";
@@ -13,6 +13,7 @@ export const UpdateUserModal = ({ userId, onClose }: ModalComponentProps<"update
     const { data: roles = [] } = useRoles();
     const { mutate: updateUser, isPending } = useUpdateUser();
 
+    const [filledFor, setFilledFor] = useState<number | null>(null);
     const [draft, setDraft] = useState({
         login: "",
         fullName: "",
@@ -23,19 +24,18 @@ export const UpdateUserModal = ({ userId, onClose }: ModalComponentProps<"update
         roleIds: [] as number[],
     });
 
-    useEffect(() => {
-        if (user) {
-            setDraft({
-                login: user.login,
-                fullName: user.full_name ?? "",
-                email: user.email ?? "",
-                telegramId: user.telegram_id ?? "",
-                isBlocked: String(user.is_blocked),
-                password: "",
-                roleIds: user.roles.map((r) => r.role_id),
-            });
-        }
-    }, [user]);
+    if (user && filledFor !== userId) {
+        setFilledFor(userId);
+        setDraft({
+            login: user.login,
+            fullName: user.full_name ?? "",
+            email: user.email ?? "",
+            telegramId: user.telegram_id ?? "",
+            isBlocked: String(user.is_blocked),
+            password: "",
+            roleIds: user.roles.map((r) => r.role_id),
+        });
+    }
 
     const toggleRole = (roleId: number) => {
         setDraft((prev) => ({

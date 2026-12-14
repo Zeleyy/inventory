@@ -1,1 +1,1 @@
-export { createCategoryModal as default } from "./createCategoryModal";
+export { CreateCategoryModal as default } from "./CreateCategoryModal";

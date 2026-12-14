@@ -1,5 +1,5 @@
 import styles from "./Confirm.module.scss";
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Modal } from "../Modal";
 import { Button } from "../Button";
 import { Flex } from "../Flex";
@@ -29,10 +29,12 @@ export const Confirm = ({
     onCancel,
 }: ConfirmProps) => {
     const [settled, setSettled] = useState(false);
+    const [wasOpen, setWasOpen] = useState(open);
 
-    useEffect(() => {
+    if (open !== wasOpen) {
+        setWasOpen(open);
         if (open) setSettled(false);
-    }, [open]);
+    }
 
     const handleOpenChange = (nextOpen: boolean) => {
         if (!nextOpen && !settled) {

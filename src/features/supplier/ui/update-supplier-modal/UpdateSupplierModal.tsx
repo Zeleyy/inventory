@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useSupplier, useUpdateSupplier } from "@/entities/supplier";
 import type { ModalComponentProps } from "@/shared/lib/stores";
 import { Button, Flex, InputLabel, Modal, SpinnerLoader } from "@/shared/ui";
@@ -17,16 +17,17 @@ export const UpdateSupplierModal = ({
         email: "",
     });
 
-    useEffect(() => {
-        if (supplier) {
-            setDraft({
-                companyName: supplier.company_name ?? "",
-                contactPerson: supplier.contact_person ?? "",
-                phone: supplier.phone ?? "",
-                email: supplier.email ?? "",
-            });
-        }
-    }, [supplier]);
+    const [filledFor, setFilledFor] = useState<number | null>(null);
+
+    if (supplier && filledFor !== supplierId) {
+        setFilledFor(supplierId);
+        setDraft({
+            companyName: supplier.company_name ?? "",
+            contactPerson: supplier.contact_person ?? "",
+            phone: supplier.phone ?? "",
+            email: supplier.email ?? "",
+        });
+    }
 
     const handleUpdate = () => {
         if (!supplier) return;

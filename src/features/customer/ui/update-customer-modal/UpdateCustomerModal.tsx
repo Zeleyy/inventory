@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { ModalComponentProps } from "@/shared/lib/stores";
 import { Button, Flex, InputLabel, Modal, SpinnerLoader } from "@/shared/ui";
 import { useCustomer, useUpdateCustomer } from "@/entities/customer";
@@ -18,16 +18,17 @@ export const UpdateCustomerModal = ({
         email: "",
     });
 
-    useEffect(() => {
-        if (customer) {
-            setDraft({
-                customerName: customer.customer_name ?? "",
-                contactPerson: customer.contact_person ?? "",
-                phone: customer.phone ?? "",
-                email: customer.email ?? "",
-            });
-        }
-    }, [customer]);
+    const [filledFor, setFilledFor] = useState<number | null>(null);
+
+    if (customer && filledFor !== customerId) {
+        setFilledFor(customerId);
+        setDraft({
+            customerName: customer.customer_name ?? "",
+            contactPerson: customer.contact_person ?? "",
+            phone: customer.phone ?? "",
+            email: customer.email ?? "",
+        });
+    }
 
     const handleUpdate = () => {
         if (!customer) return;

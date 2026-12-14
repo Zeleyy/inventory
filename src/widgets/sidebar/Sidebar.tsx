@@ -23,12 +23,7 @@ export const Sidebar = ({ navItems }: SidebarProps) => {
         });
 
     return (
-        <Flex
-            as={"aside"}
-            direction="column"
-            justify="space-between"
-            className={styles.sidebar}
-        >
+        <Flex as={"aside"} direction="column" justify="space-between" className={styles.sidebar}>
             {navItems.map((item) => render(item, getNavClass))}
         </Flex>
     );
@@ -84,8 +79,9 @@ const render = (
                     </Button>
                 }
                 items={navItem.dropdown.items}
-                children={navItem.dropdown.children}
-            />
+            >
+                {navItem.dropdown.children}
+            </Dropdown>
         );
     }
 
@@ -98,14 +94,11 @@ const render = (
                 direction="column"
                 gap="2xs"
                 className={clsx(styles[`nav--${level}`], {
-                    [styles["nav--shrink"]]:
-                        navItem.shrink !== undefined && navItem.shrink,
+                    [styles["nav--shrink"]]: navItem.shrink !== undefined && navItem.shrink,
                 })}
                 data-scrollbar
             >
-                {navItem.children.map((item) =>
-                    render(item, getNavClass, level),
-                )}
+                {navItem.children.map((item) => render(item, getNavClass, level))}
             </Flex>
         );
     }

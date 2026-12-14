@@ -1,1 +1,1 @@
-export { createWarehouseModal as default } from "./CreateWarehouseModal";
+export { CreateWarehouseModal as default } from "./CreateWarehouseModal";

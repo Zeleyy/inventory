@@ -1,9 +1,9 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useWarehouse, useUpdateWarehouse } from "@/entities/warehouse";
 import type { ModalComponentProps } from "@/shared/lib/stores";
 import { Button, Flex, InputLabel, Modal, SpinnerLoader } from "@/shared/ui";
 
-export const updateWarehouseModal = ({
+export const UpdateWarehouseModal = ({
     warehouseId,
     onClose,
 }: ModalComponentProps<"updateWarehouse">) => {
@@ -17,19 +17,18 @@ export const updateWarehouseModal = ({
         storageCostPerM2: "",
     });
 
-    useEffect(() => {
-        if (warehouse) {
-            setDraft({
-                warehouseName: warehouse.warehouse_name ?? "",
-                address: warehouse.address ?? "",
-                areaM2: warehouse.area_m2 !== null ? String(warehouse.area_m2) : "",
-                storageCostPerM2:
-                    warehouse.storage_cost_per_m2 !== null
-                        ? String(warehouse.storage_cost_per_m2)
-                        : "",
-            });
-        }
-    }, [warehouse]);
+    const [filledFor, setFilledFor] = useState<number | null>(null);
+
+    if (warehouse && filledFor !== warehouseId) {
+        setFilledFor(warehouseId);
+        setDraft({
+            warehouseName: warehouse.warehouse_name ?? "",
+            address: warehouse.address ?? "",
+            areaM2: warehouse.area_m2 !== null ? String(warehouse.area_m2) : "",
+            storageCostPerM2:
+                warehouse.storage_cost_per_m2 !== null ? String(warehouse.storage_cost_per_m2) : "",
+        });
+    }
 
     const handleUpdate = () => {
         if (!warehouse) return;

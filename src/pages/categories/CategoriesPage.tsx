@@ -35,9 +35,12 @@ export const CategoriesPage = () => {
         [deleteCateogry],
     );
 
-    const updateHandle = useCallback(async (categoryId: number) => {
-        openModal("updateCategory", { categoryId });
-    }, []);
+    const updateHandle = useCallback(
+        async (categoryId: number) => {
+            openModal("updateCategory", { categoryId });
+        },
+        [openModal],
+    );
 
     return (
         <Flex direction="column" gap="lg">

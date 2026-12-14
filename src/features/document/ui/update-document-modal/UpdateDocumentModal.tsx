@@ -4,7 +4,7 @@ import { useUsers } from "@/entities/user";
 import { useWarehouses } from "@/entities/warehouse";
 import type { ModalComponentProps } from "@/shared/lib/stores";
 import { Button, Flex, InputLabel, Modal, Select, SpinnerLoader } from "@/shared/ui";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 
 const DOC_TYPE_OPTIONS: { value: DocumentType; label: string }[] = [
@@ -43,21 +43,22 @@ export const UpdateDocumentModal = ({
         discountAmount: "0",
     });
 
-    useEffect(() => {
-        if (document) {
-            setDraft({
-                docType: document.doc_type,
-                status: document.status,
-                warehouseId: document.warehouse_id !== null ? String(document.warehouse_id) : "",
-                supplierId: document.supplier_id !== null ? String(document.supplier_id) : "",
-                managerId: document.manager_id !== null ? String(document.manager_id) : "",
-                dueDate: document.due_date
-                    ? new Date(document.due_date).toISOString().slice(0, 10)
-                    : "",
-                discountAmount: String(document.discount_amount ?? 0),
-            });
-        }
-    }, [document]);
+    const [filledFor, setFilledFor] = useState<number | null>(null);
+
+    if (document && filledFor !== documentId) {
+        setFilledFor(documentId ?? null);
+        setDraft({
+            docType: document.doc_type,
+            status: document.status,
+            warehouseId: document.warehouse_id !== null ? String(document.warehouse_id) : "",
+            supplierId: document.supplier_id !== null ? String(document.supplier_id) : "",
+            managerId: document.manager_id !== null ? String(document.manager_id) : "",
+            dueDate: document.due_date
+                ? new Date(document.due_date).toISOString().slice(0, 10)
+                : "",
+            discountAmount: String(document.discount_amount ?? 0),
+        });
+    }
 
     const handleUpdate = () => {
         if (!document) return;

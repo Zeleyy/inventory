@@ -1,1 +1,1 @@
-export { updateCategoryModal as default } from "./updateCategoryModal";
+export { UpdateCategoryModal as default } from "./UpdateCategoryModal";
