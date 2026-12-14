@@ -1,1 +1,2 @@
-export { parseJsonField, mapRawLog } from "./json";
+export { mapRawLog } from "./json";
+export { exportAuditLogs } from "./exportAuditLogs";

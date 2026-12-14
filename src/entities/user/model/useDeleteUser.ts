@@ -11,7 +11,7 @@ export const useDeleteUser = () => {
             } catch (err) {
                 if (String(err).includes("FOREIGN KEY constraint failed")) {
                     throw new Error(
-                        "Невозможно удалить пользователя: есть связанные записи или документы",
+                        "Невозможно удалить пользователя: он указан автором документов или правил",
                     );
                 }
                 throw err;

@@ -2,8 +2,13 @@ import styles from "./ProductsPage.module.scss";
 import { useCallback, useMemo, useState } from "react";
 import { Link } from "react-router";
 import { Button, Flex, Input, Select } from "@/shared/ui";
-import { exportPriceListJson } from "@/features/product";
-import { useProducts, useDeleteProduct, type ProductListItem } from "@/entities/product";
+import { exportPriceList } from "@/features/product";
+import {
+    useProducts,
+    useDeleteProduct,
+    type ProductListItem,
+    useImportProducts,
+} from "@/entities/product";
 import { useCategories } from "@/entities/category";
 import { useSuppliers } from "@/entities/supplier";
 import { confirm, useModalStore } from "@/shared/lib/stores";
@@ -23,11 +28,13 @@ export const ProductsPage = () => {
     const handleExport = async () => {
         setIsExporting(true);
         try {
-            await exportPriceListJson();
+            await exportPriceList();
         } finally {
             setIsExporting(false);
         }
     };
+
+    const { mutate: importProducts } = useImportProducts();
 
     const filteredProducts = useMemo(() => {
         const query = search.trim().toLowerCase();
@@ -81,7 +88,9 @@ export const ProductsPage = () => {
             <Flex justify="space-between" align="center" wrap="wrap" gap="md">
                 <h1>Товары</h1>
                 <Flex wrap="wrap" gap="sm">
-                    <Button variant="secondary">Импорт (CSV / JSON)</Button>
+                    <Button variant="secondary" onClick={() => importProducts()}>
+                        Импорт (CSV / JSON)
+                    </Button>
                     <Button variant="secondary" onClick={handleExport} disabled={isExporting}>
                         {isExporting ? "Экспорт..." : "Экспорт прайс-листа"}
                     </Button>
@@ -140,10 +149,7 @@ export const ProductsPage = () => {
                             <tr key={item.product_id}>
                                 <td className={styles.muted}>{item.sku}</td>
                                 <td>
-                                    <Link
-                                        to={`/product/${item.product_id}`}
-                                        className={styles.link}
-                                    >
+                                    <Link to={`/product/${item.product_id}`} className={"link"}>
                                         {item.product_name}
                                     </Link>
                                 </td>

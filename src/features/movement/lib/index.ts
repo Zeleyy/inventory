@@ -1,1 +1,1 @@
-export { exportWeeklyMovementsJson } from "./export";
+export { exportWeeklyMovements } from "./export";

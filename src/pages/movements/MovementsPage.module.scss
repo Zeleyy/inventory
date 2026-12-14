@@ -62,18 +62,11 @@
     font-weight: var(--font-weight-semibold);
     font-variant-numeric: tabular-nums;
 
-    &[data-positive="true"] {
+    &[data-sign="positive"] {
         color: var(--success);
     }
 
-    &[data-positive="false"] {
+    &[data-sign="negative"] {
         color: var(--danger);
-    }
-}
-
-.link {
-    &:hover {
-        color: var(--primary);
-        text-decoration: underline;
     }
 }

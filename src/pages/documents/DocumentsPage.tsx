@@ -1,61 +1,89 @@
 import styles from "./DocumentsPage.module.scss";
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Link } from "react-router";
-import { Button, Flex, Input, Select } from "@/shared/ui";
+import { Button, Flex, Input, Select, SpinnerLoader } from "@/shared/ui";
+import {
+    useDocuments,
+    useDeleteDocument,
+    DocumentType,
+    DocumentStatus,
+    type DocumentListItem,
+} from "@/entities/document";
+import { confirm, useModalStore } from "@/shared/lib/stores";
+import { toast } from "sonner";
 
-const MOCK_DOCUMENTS = [
-    {
-        id: 1,
-        number: "ЗП-0015",
-        type: "Заказ поставщику",
-        date: "13.12.2026",
-        counterparty: "ООО «ТехноПоставка»",
-        warehouse: "Основной склад",
-        amount: 160000,
-        status: "В работе",
-    },
-    {
-        id: 2,
-        number: "РН-0118",
-        type: "Расходная накладная",
-        date: "12.12.2026",
-        counterparty: "ООО «Вектор»",
-        warehouse: "Основной склад",
-        amount: 45000,
-        status: "Просрочен",
-    },
-    {
-        id: 3,
-        number: "ПН-0042",
-        type: "Приходная накладная",
-        date: "10.12.2026",
-        counterparty: "ИП Смирнов А.В.",
-        warehouse: "Основной склад",
-        amount: 24000,
-        status: "Проведён",
-    },
-];
+const DOC_TYPE_LABELS: Record<DocumentType, { label: string; prefix: string }> = {
+    [DocumentType.Receipt]: { label: "Приходная накладная", prefix: "ПН" },
+    [DocumentType.Issue]: { label: "Расходная накладная", prefix: "РН" },
+    [DocumentType.Sale]: { label: "Реализация", prefix: "РЛ" },
+    [DocumentType.Return]: { label: "Возврат", prefix: "ВЗ" },
+    [DocumentType.Order]: { label: "Заказ поставщику", prefix: "ЗП" },
+};
+
+const DOC_STATUS_LABELS: Record<DocumentStatus, string> = {
+    [DocumentStatus.Draft]: "Черновик",
+    [DocumentStatus.Posted]: "Проведён",
+    [DocumentStatus.Paid]: "Оплачен",
+    [DocumentStatus.Overdue]: "Просрочен",
+    [DocumentStatus.Cancelled]: "Отменён",
+};
+
+const formatDocNumber = (doc: DocumentListItem) => {
+    const prefix = DOC_TYPE_LABELS[doc.doc_type]?.prefix ?? "ДОК";
+    return `${prefix}-${String(doc.document_id).padStart(4, "0")}`;
+};
 
 export const DocumentsPage = () => {
     const [search, setSearch] = useState("");
     const [docType, setDocType] = useState("all");
     const [status, setStatus] = useState("all");
 
-    const filteredDocs = MOCK_DOCUMENTS.filter((doc) => {
-        const matchesSearch =
-            doc.number.toLowerCase().includes(search.toLowerCase()) ||
-            doc.counterparty.toLowerCase().includes(search.toLowerCase());
-        const matchesType = docType === "all" || doc.type === docType;
-        const matchesStatus = status === "all" || doc.status === status;
+    const { data: documents = [], isLoading } = useDocuments();
+    const { mutateAsync: deleteDocument } = useDeleteDocument();
+    const openModal = useModalStore((s) => s.openModal);
 
-        return matchesSearch && matchesType && matchesStatus;
-    });
+    const filteredDocs = useMemo(() => {
+        const query = search.trim().toLowerCase();
+        return documents.filter((doc) => {
+            const docNumber = formatDocNumber(doc).toLowerCase();
+            const matchesSearch =
+                !query ||
+                docNumber.includes(query) ||
+                (doc.company_name ?? "").toLowerCase().includes(query);
+            const matchesType = docType === "all" || doc.doc_type === docType;
+            const matchesStatus = status === "all" || doc.status === status;
+
+            return matchesSearch && matchesType && matchesStatus;
+        });
+    }, [documents, search, docType, status]);
+
+    const handleDelete = useCallback(
+        async (doc: DocumentListItem) => {
+            const number = formatDocNumber(doc);
+            const ok = await confirm({
+                title: "Удалить документ?",
+                description: `Вы уверены, что хотите удалить документ ${number}?`,
+                cancelLabel: "Отменить",
+                confirmLabel: "Удалить",
+                variant: "danger",
+            });
+            if (!ok) return;
+
+            try {
+                await deleteDocument(doc.document_id);
+                toast.success("Документ удалён");
+            } catch (err) {
+                toast.error(err instanceof Error ? err.message : "Ошибка при удалении");
+            }
+        },
+        [deleteDocument],
+    );
 
     return (
         <Flex direction="column" gap="lg">
             <Flex justify="space-between" align="center" wrap="wrap" gap="md">
                 <h1>Документы</h1>
-                <Button>+ Создать документ</Button>
+                <Button onClick={() => openModal("createDocument", {})}>+ Создать документ</Button>
             </Flex>
 
             <Flex align="center" wrap="wrap" gap="md" className={styles.card}>
@@ -70,9 +98,11 @@ export const DocumentsPage = () => {
                     onChange={(val) => setDocType(String(val))}
                     options={[
                         { value: "all", label: "Все типы" },
-                        { value: "Приходная накладная", label: "Приходные" },
-                        { value: "Расходная накладная", label: "Расходные" },
-                        { value: "Заказ поставщику", label: "Заказы поставщикам" },
+                        { value: DocumentType.Receipt, label: "Приходные" },
+                        { value: DocumentType.Issue, label: "Расходные" },
+                        { value: DocumentType.Sale, label: "Реализации" },
+                        { value: DocumentType.Return, label: "Возвраты" },
+                        { value: DocumentType.Order, label: "Заказы поставщикам" },
                     ]}
                 />
 
@@ -81,50 +111,81 @@ export const DocumentsPage = () => {
                     onChange={(val) => setStatus(String(val))}
                     options={[
                         { value: "all", label: "Все статусы" },
-                        { value: "Черновик", label: "Черновик" },
-                        { value: "В работе", label: "В работе" },
-                        { value: "Проведён", label: "Проведён" },
-                        { value: "Просрочен", label: "Просрочен" },
+                        { value: DocumentStatus.Draft, label: "Черновик" },
+                        { value: DocumentStatus.Posted, label: "Проведён" },
+                        { value: DocumentStatus.Paid, label: "Оплачен" },
+                        { value: DocumentStatus.Overdue, label: "Просрочен" },
+                        { value: DocumentStatus.Cancelled, label: "Отменён" },
                     ]}
                 />
             </Flex>
 
             <Flex direction="column" gap="md" className={styles.card}>
-                <table className={styles.table}>
-                    <thead>
-                        <tr>
-                            <th>Номер</th>
-                            <th>Тип документа</th>
-                            <th>Дата</th>
-                            <th>Контрагент</th>
-                            <th>Склад</th>
-                            <th>Сумма</th>
-                            <th>Статус</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {filteredDocs.map((doc) => (
-                            <tr key={doc.id}>
-                                <td>
-                                    <Link to={`/document/${doc.id}`}>{doc.number}</Link>
-                                </td>
-                                <td>{doc.type}</td>
-                                <td className={styles.muted}>{doc.date}</td>
-                                <td>{doc.counterparty}</td>
-                                <td>{doc.warehouse}</td>
-                                <td>{doc.amount.toLocaleString()} ₽</td>
-                                <td>
-                                    <span
-                                        className={styles.status}
-                                        data-overdue={doc.status === "Просрочен"}
-                                    >
-                                        {doc.status}
-                                    </span>
-                                </td>
+                {isLoading ? (
+                    <SpinnerLoader />
+                ) : (
+                    <table className={styles.table}>
+                        <thead>
+                            <tr>
+                                <th>Номер</th>
+                                <th>Тип документа</th>
+                                <th>Дата</th>
+                                <th>Контрагент</th>
+                                <th>Склад</th>
+                                <th>Сумма</th>
+                                <th>Статус</th>
+                                <th>Действия</th>
                             </tr>
-                        ))}
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            {filteredDocs.length === 0 ? (
+                                <tr>
+                                    <td colSpan={8} className={styles.muted}>
+                                        Документы не найдены
+                                    </td>
+                                </tr>
+                            ) : (
+                                filteredDocs.map((doc) => (
+                                    <tr key={doc.document_id}>
+                                        <td>
+                                            <Link
+                                                to={`/document/${doc.document_id}`}
+                                                className="link"
+                                            >
+                                                {formatDocNumber(doc)}
+                                            </Link>
+                                        </td>
+                                        <td>
+                                            {DOC_TYPE_LABELS[doc.doc_type]?.label ?? doc.doc_type}
+                                        </td>
+                                        <td className={styles.muted}>
+                                            {new Date(doc.doc_date).toLocaleDateString("ru-RU")}
+                                        </td>
+                                        <td>{doc.company_name || "-"}</td>
+                                        <td>{doc.warehouse_name || "-"}</td>
+                                        <td>{doc.total_amount.toLocaleString()} ₽</td>
+                                        <td>
+                                            <span
+                                                className={styles.status}
+                                                data-overdue={doc.status === DocumentStatus.Overdue}
+                                            >
+                                                {DOC_STATUS_LABELS[doc.status] ?? doc.status}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <Button
+                                                variant="secondary"
+                                                onClick={() => handleDelete(doc)}
+                                            >
+                                                Удалить
+                                            </Button>
+                                        </td>
+                                    </tr>
+                                ))
+                            )}
+                        </tbody>
+                    </table>
+                )}
             </Flex>
         </Flex>
     );

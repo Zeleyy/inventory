@@ -8,3 +8,5 @@ export { useDeleteProduct } from "./useDeleteProduct";
 
 export { useProductStocks } from "./useProductStocks";
 export { useProductPriceHistory } from "./useProductPriceHistory";
+
+export { useImportProducts } from "./useImportProducts";

@@ -6,9 +6,10 @@ import { useQuery } from "@tanstack/react-query";
 export const useUsers = () => {
     return useQuery({
         queryKey: userKeys.lists(),
-        queryFn: async () => {
+        queryFn: async (): Promise<User[]> => {
             const db = await getDb();
-            return await db.select<User[]>(
+
+            const users = await db.select<Omit<User, "roles">[]>(
                 `
                     SELECT
                         user_id,
@@ -22,6 +23,24 @@ export const useUsers = () => {
                     ORDER BY user_id ASC
                 `,
             );
+
+            const userRoles = await db.select<
+                { user_id: number; role_id: number; role_name: string }[]
+            >(
+                `
+                    SELECT ur.user_id, r.role_id, r.role_name
+                    FROM user_roles ur
+                    JOIN roles r ON r.role_id = ur.role_id
+                    ORDER BY r.role_id ASC
+                `,
+            );
+
+            return users.map((u) => ({
+                ...u,
+                roles: userRoles
+                    .filter((ur) => ur.user_id === u.user_id)
+                    .map(({ role_id, role_name }) => ({ role_id, role_name })),
+            }));
         },
     });
 };

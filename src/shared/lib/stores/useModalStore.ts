@@ -1,6 +1,8 @@
 import { create } from "zustand";
+import type { DocumentType } from "@/entities/document";
+import type { NotificationRule } from "@/entities/notification";
 
-export interface ModalPropsMap {
+interface ModalPropsMap {
     createMovement: {};
     createCategory: {};
     updateCategory: { categoryId: number };
@@ -10,9 +12,14 @@ export interface ModalPropsMap {
     updateSupplier: { supplierId: number };
     createProduct: {};
     updateProduct: { productId: number };
+    createCustomer: {};
+    updateCustomer: { customerId: number };
     createUser: {};
     updateUser: { userId: number };
     logDetails: { logId: number };
+    createDocument: {};
+    addDocumentItem: { documentId: number; docType: DocumentType };
+    notificationRule: { rule?: NotificationRule };
 }
 
 export type ModalName = keyof ModalPropsMap;

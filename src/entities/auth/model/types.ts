@@ -10,10 +10,15 @@ export const Role = {
 
 export type Role = (typeof Role)[keyof typeof Role];
 
+export interface RoleItem {
+    role_id: number;
+    role_name: string;
+}
+
 export interface UserWithHash extends User {
     password_hash: string;
 }
 
-export interface AuthUser extends User {
+export type AuthUser = Omit<User, "roles"> & {
     roles: Role[];
-}
+};

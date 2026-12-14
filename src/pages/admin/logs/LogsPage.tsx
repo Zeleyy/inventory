@@ -1,7 +1,7 @@
 import styles from "./LogsPage.module.scss";
 import { useState } from "react";
 import { Button, Flex, Input, Select, SpinnerLoader } from "@/shared/ui";
-import { useAuditLogs, useAuditLogFilterOptions } from "@/entities/log";
+import { useAuditLogs, useAuditLogFilterOptions, exportAuditLogs } from "@/entities/log";
 import { useModalStore } from "@/shared/lib/stores";
 
 export const LogsPage = () => {
@@ -36,13 +36,29 @@ export const LogsPage = () => {
 
     const formatUtc = (ms: number) => new Date(ms).toISOString();
 
+    const [isExporting, setIsExporting] = useState(false);
+
+    const handleExport = async () => {
+        setIsExporting(true);
+        try {
+            await exportAuditLogs(logs);
+        } finally {
+            setIsExporting(false);
+        }
+    };
+
     return (
         <Flex direction="column" gap="lg">
             <Flex justify="space-between" align="center" wrap="wrap" gap="md">
                 <h1>Журнал аудита</h1>
                 <Flex gap="sm">
-                    <Button variant="secondary">Экспорт (JSON)</Button>
-                    <Button variant="secondary">Экспорт (CSV)</Button>
+                    <Button
+                        variant="secondary"
+                        onClick={handleExport}
+                        disabled={isExporting || logs.length === 0}
+                    >
+                        {isExporting ? "Экспорт..." : "Экспорт (JSON / CSV)"}
+                    </Button>
                 </Flex>
             </Flex>
 

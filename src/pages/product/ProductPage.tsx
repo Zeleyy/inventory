@@ -52,9 +52,13 @@ export const ProductPage = () => {
                 </Flex>
 
                 <Flex wrap="wrap" gap="sm">
-                    <Link to={`/procurement?productId=${product.product_id}`}>
-                        <Button variant="secondary">Прогноз и закупка</Button>
-                    </Link>
+                    <Button
+                        as={Link}
+                        variant="secondary"
+                        to={`/procurement?productId=${product.product_id}`}
+                    >
+                        Прогноз и закупка
+                    </Button>
                     <Button
                         onClick={() =>
                             openModal("updateProduct", { productId: product.product_id })

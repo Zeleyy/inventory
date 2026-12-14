@@ -4,4 +4,6 @@ export const userKeys = {
 
     details: () => [...userKeys.all, "detail"] as const,
     detail: (id: number) => [...userKeys.details(), id] as const,
+
+    roles: () => ["roles"] as const,
 };

@@ -1,85 +1,180 @@
-import { useState } from "react";
-import { Button, Flex, Select } from "@/shared/ui";
 import styles from "./BackupsPage.module.scss";
+import { useState } from "react";
+import { open } from "@tauri-apps/plugin-dialog";
+import { Button, Flex, Input, Select } from "@/shared/ui";
+import {
+    Schedule,
+    useBackups,
+    useBackupSettingsStore,
+    useCreateBackup,
+    useRestoreBackup,
+} from "@/entities/backup";
+import { confirm } from "@/shared/lib/stores";
 
-type BackupSchedule = "off" | "daily" | "weekly";
+const formatBytes = (bytes: number) => {
+    if (bytes < 1024) return `${bytes} Б`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} КБ`;
+    return `${(bytes / (1024 * 1024)).toFixed(2)} МБ`;
+};
 
-const MOCK_BACKUPS = [
-    { id: 1, date: "13.12.2026 12:00", size: "2.4 МБ", type: "Авто", file: "backup_2026_12_13.db" },
-    {
-        id: 2,
-        date: "12.12.2026 18:30",
-        size: "2.3 МБ",
-        type: "Ручной",
-        file: "backup_2026_12_12.db",
-    },
-    { id: 3, date: "06.12.2026 12:00", size: "1.9 МБ", type: "Авто", file: "backup_2026_12_06.db" },
-];
+const formatDate = (timestamp: number) =>
+    new Date(timestamp).toLocaleString("ru-RU", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+    });
 
 export const BackupsPage = () => {
-    const [schedule, setSchedule] = useState<BackupSchedule>("daily");
+    const storedSchedule = useBackupSettingsStore((s) => s.schedule);
+    const storedTime = useBackupSettingsStore((s) => s.time);
+    const storedBackupDir = useBackupSettingsStore((s) => s.backupDir);
+    const storedMaxBackups = useBackupSettingsStore((s) => s.maxBackups);
+    const updateSettings = useBackupSettingsStore((s) => s.updateSettings);
+
+    const [schedule, setSchedule] = useState<Schedule>(storedSchedule);
+    const [time, setTime] = useState(storedTime);
+    const [backupDir, setBackupDir] = useState(storedBackupDir);
+    const [maxBackups, setMaxBackups] = useState(storedMaxBackups);
+
+    const { data: backups = [], isLoading } = useBackups();
+    const createBackup = useCreateBackup();
+    const { mutate: restoreBackup, isPending: restorePending } = useRestoreBackup();
+
+    const handlePickDir = async () => {
+        const selected = await open({
+            directory: true,
+            multiple: false,
+            title: "Выберите папку для резервных копий",
+        });
+
+        if (typeof selected === "string") {
+            setBackupDir(selected);
+        }
+    };
+
+    const handleSaveSettings = () => {
+        updateSettings({
+            schedule,
+            time,
+            backupDir,
+            maxBackups: Math.max(1, maxBackups),
+        });
+    };
+
+    const handleRestore = async (filePath: string) => {
+        const ok = await confirm({
+            title: "Восстановить из резервной копии?",
+            description:
+                "Текущие данные будут заменены содержимым выбранного бэкапа. Это действие нельзя отменить.",
+            confirmLabel: "Восстановить",
+            cancelLabel: "Отмена",
+            variant: "danger",
+        });
+        if (!ok) return;
+        restoreBackup(filePath);
+    };
 
     return (
         <Flex direction="column" gap="lg">
             <Flex justify="space-between" align="center" wrap="wrap" gap="md">
                 <h1>Резервное копирование</h1>
-                <Button>Создать бэкап сейчас</Button>
+                <Button
+                    onClick={() => createBackup.mutate("manual")}
+                    disabled={createBackup.isPending}
+                >
+                    {createBackup.isPending ? "Создание..." : "Создать бэкап сейчас"}
+                </Button>
             </Flex>
 
-            <Flex
-                justify="space-between"
-                align="center"
-                wrap="wrap"
-                gap="md"
-                className={styles.card}
-            >
-                <Flex direction="column" gap="xs">
-                    <h3>Автоматическое копирование</h3>
-                    <span className={styles.muted}>
-                        Бэкапы сохраняются локально в папку приложения
-                    </span>
-                </Flex>
+            <Flex direction="column" gap="md" className={styles.card}>
+                <Flex direction="column" wrap="wrap" gap="md">
+                    <Flex direction="column" gap="xs">
+                        <h3>Настройки копирования</h3>
+                        <span className={styles.muted}>
+                            Папка: {backupDir || "Папка приложения по умолчанию"}
+                        </span>
+                    </Flex>
 
-                <Flex align="center" gap="sm">
-                    <Select
-                        value={schedule}
-                        onChange={(val) => setSchedule(val as BackupSchedule)}
-                        options={[
-                            { value: "off", label: "Отключено" },
-                            { value: "daily", label: "Раз в день" },
-                            { value: "weekly", label: "Раз в неделю" },
-                        ]}
-                    />
-                    <Button variant="secondary">Сохранить</Button>
+                    <Flex align="center" wrap="wrap" gap="sm">
+                        <Select
+                            value={schedule}
+                            onChange={(val) => setSchedule(val as Schedule)}
+                            options={[
+                                { value: Schedule.Off, label: "Отключено" },
+                                { value: Schedule.Daily, label: "Раз в день" },
+                                { value: Schedule.Weekly, label: "Раз в неделю" },
+                            ]}
+                        />
+
+                        {schedule !== Schedule.Off && (
+                            <Input
+                                type="time"
+                                value={time}
+                                onChange={(e) => setTime(e.target.value)}
+                            />
+                        )}
+
+                        <Input
+                            type="number"
+                            min={1}
+                            max={100}
+                            value={maxBackups}
+                            onChange={(e) => setMaxBackups(Number(e.target.value) || 1)}
+                            title="Максимум хранимых копий"
+                        />
+
+                        <Button variant="secondary" onClick={handlePickDir}>
+                            Папка...
+                        </Button>
+
+                        <Button variant="secondary" onClick={handleSaveSettings}>
+                            Сохранить
+                        </Button>
+                    </Flex>
                 </Flex>
             </Flex>
 
             <Flex direction="column" gap="md" className={styles.card}>
                 <h3>История резервных копий</h3>
-                <table className={styles.table}>
-                    <thead>
-                        <tr>
-                            <th>Дата создания</th>
-                            <th>Файл</th>
-                            <th>Тип</th>
-                            <th>Размер</th>
-                            <th>Действие</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {MOCK_BACKUPS.map((backup) => (
-                            <tr key={backup.id}>
-                                <td>{backup.date}</td>
-                                <td>{backup.file}</td>
-                                <td>{backup.type}</td>
-                                <td>{backup.size}</td>
-                                <td>
-                                    <Button variant="secondary">Восстановить</Button>
-                                </td>
+
+                {isLoading ? (
+                    <span className={styles.muted}>Загрузка списка копий...</span>
+                ) : backups.length === 0 ? (
+                    <span className={styles.muted}>Резервных копий пока нет</span>
+                ) : (
+                    <table className={styles.table}>
+                        <thead>
+                            <tr>
+                                <th>Дата создания</th>
+                                <th>Файл</th>
+                                <th>Тип</th>
+                                <th>Размер</th>
+                                <th>Действие</th>
                             </tr>
-                        ))}
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            {backups.map((backup) => (
+                                <tr key={backup.filePath}>
+                                    <td>{formatDate(backup.createdAt)}</td>
+                                    <td>{backup.fileName}</td>
+                                    <td>{backup.type === "auto" ? "Авто" : "Ручной"}</td>
+                                    <td>{formatBytes(backup.size)}</td>
+                                    <td>
+                                        <Button
+                                            variant="secondary"
+                                            onClick={() => handleRestore(backup.filePath)}
+                                            disabled={restorePending}
+                                        >
+                                            {restorePending ? "Восстановление..." : "Восстановить"}
+                                        </Button>
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                )}
             </Flex>
         </Flex>
     );

@@ -1,3 +1,4 @@
 export * from "./types";
 
-export { useMovements, type MovementFilters } from "./useMovements";
+export { useMovements } from "./useMovements";
+export { useCreateMovement } from "./useCreateMovement";

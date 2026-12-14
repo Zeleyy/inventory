@@ -1,6 +1,6 @@
 import { create } from "zustand";
 
-export type ConfirmVariant = "default" | "danger";
+type ConfirmVariant = "default" | "danger";
 
 export interface ConfirmOptions {
     title: string;

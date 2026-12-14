@@ -1,7 +1,7 @@
 import styles from "./StocksPage.module.scss";
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
-import { Button, Flex, Input, Select, SpinnerLoader } from "@/shared/ui";
+import { Flex, Input, Select, SpinnerLoader } from "@/shared/ui";
 import { useWarehouses } from "@/entities/warehouse";
 import { useStocks } from "@/entities/stock";
 
@@ -30,9 +30,6 @@ export const StocksPage = () => {
         <Flex direction="column" gap="lg">
             <Flex justify="space-between" align="center" wrap="wrap" gap="md">
                 <h1>Остатки на складах</h1>
-                <Flex gap="sm">
-                    <Button variant="secondary">Экспорт в Excel</Button>
-                </Flex>
             </Flex>
 
             <Flex align="center" wrap="wrap" gap="md" className={styles.card}>
@@ -95,7 +92,10 @@ export const StocksPage = () => {
                                         <tr key={`${item.product_id}-${item.warehouse_id}`}>
                                             <td className={styles.muted}>{item.sku}</td>
                                             <td>
-                                                <Link to={`/product/${item.product_id}`}>
+                                                <Link
+                                                    to={`/product/${item.product_id}`}
+                                                    className="link"
+                                                >
                                                     {item.product_name}
                                                 </Link>
                                             </td>

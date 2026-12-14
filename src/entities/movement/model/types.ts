@@ -22,3 +22,15 @@ export interface Movement {
     document_number: string | null;
     reason: string | null;
 }
+
+export interface CreateMovementInput {
+    product_id: number;
+    warehouse_id: number;
+    target_warehouse_id?: number | null;
+    batch_id?: number | null;
+    operation_type: MovementType;
+    quantity: number;
+    document_number: string | null;
+    supplier_id: number | null;
+    reason: string | null;
+}

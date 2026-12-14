@@ -1,1 +1,1 @@
-export { createMovementModal as default } from "./createMovementModal";
+export { CreateMovementModal as default } from "./CreateMovementModal";

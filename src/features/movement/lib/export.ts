@@ -1,7 +1,7 @@
 import { getDb } from "@/shared/api";
-import { saveJsonWithDialog } from "@/shared/lib/utils";
+import { saveDataWithDialog } from "@/shared/lib/utils";
 
-export interface MovementExportItem {
+interface MovementExportItem {
     stock_movement_id: number;
     sku: string;
     product_name: string;
@@ -14,7 +14,15 @@ export interface MovementExportItem {
     reason: string | null;
 }
 
-export const exportWeeklyMovementsJson = async (): Promise<boolean> => {
+const OPERATION_TYPE_LABELS: Record<string, string> = {
+    receipt: "Приход",
+    issue: "Расход",
+    transfer: "Перемещение",
+    writeoff: "Списание",
+    inventory: "Инвентаризация",
+};
+
+export const exportWeeklyMovements = async (): Promise<"json" | "csv" | null> => {
     const db = await getDb();
     const weekAgoMs = Date.now() - 7 * 24 * 60 * 60 * 1000;
 
@@ -41,9 +49,30 @@ export const exportWeeklyMovementsJson = async (): Promise<boolean> => {
         [weekAgoMs],
     );
 
-    return saveJsonWithDialog("movements-last-7-days.json", {
-        exported_at: new Date().toISOString(),
-        period_days: 7,
-        items,
+    const csvRows = items.map((item) => ({
+        ...item,
+        operation_type: OPERATION_TYPE_LABELS[item.operation_type] ?? item.operation_type,
+    }));
+
+    return saveDataWithDialog({
+        defaultName: "movements-last-7-days",
+        rows: csvRows,
+        jsonPayload: {
+            exported_at: new Date().toISOString(),
+            period_days: 7,
+            items,
+        },
+        csvHeaders: {
+            stock_movement_id: "ID операции",
+            movement_date: "Дата и время",
+            operation_type: "Тип операции",
+            sku: "Артикул",
+            product_name: "Товар",
+            warehouse_name: "Склад",
+            quantity: "Количество",
+            supplier_name: "Поставщик",
+            document_number: "Документ",
+            reason: "Причина / Примечание",
+        },
     });
 };

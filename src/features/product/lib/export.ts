@@ -1,5 +1,5 @@
-import { getDb } from "@/shared/api";
-import { saveJsonWithDialog } from "@/shared/lib/utils";
+import { getDb } from "@/shared/api/db";
+import { saveDataWithDialog } from "@/shared/lib/utils";
 
 export interface PriceListItem {
     sku: string;
@@ -9,7 +9,7 @@ export interface PriceListItem {
     total_quantity: number;
 }
 
-export const exportPriceListJson = async (): Promise<boolean> => {
+export const exportPriceList = async () => {
     const db = await getDb();
     const items = await db.select<PriceListItem[]>(`
         SELECT
@@ -25,8 +25,19 @@ export const exportPriceListJson = async (): Promise<boolean> => {
         ORDER BY p.sku
     `);
 
-    return saveJsonWithDialog("price-list.json", {
-        exported_at: new Date().toISOString(),
-        items,
+    return saveDataWithDialog({
+        defaultName: `price-list-${new Date().toISOString().slice(0, 10)}`,
+        rows: items,
+        jsonPayload: {
+            exported_at: new Date().toISOString(),
+            items,
+        },
+        csvHeaders: {
+            sku: "Артикул",
+            product_name: "Название",
+            category_name: "Категория",
+            sale_price: "Цена продажи",
+            total_quantity: "Общий остаток",
+        },
     });
 };

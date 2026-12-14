@@ -1,32 +1,32 @@
 import styles from "./CustomersPage.module.scss";
 import { useCallback, useMemo, useState } from "react";
-import { Button, Flex, Input } from "@/shared/ui";
-import { useUsers, useDeleteUser, type User } from "@/entities/user";
+import { Button, Flex, Input, SpinnerLoader } from "@/shared/ui";
+import { useCustomers, useDeleteCustomer, type Customer } from "@/entities/customer";
 import { confirm, useModalStore } from "@/shared/lib/stores";
 import { toast } from "sonner";
 
 export const CustomersPage = () => {
     const [search, setSearch] = useState("");
-    const { data: users = [] } = useUsers();
-    const { mutateAsync: deleteUser } = useDeleteUser();
+    const { data: customers = [], isLoading } = useCustomers();
+    const { mutateAsync: deleteCustomer } = useDeleteCustomer();
     const openModal = useModalStore((s) => s.openModal);
 
-    const filteredUsers = useMemo(() => {
+    const filteredCustomers = useMemo(() => {
         const query = search.trim().toLowerCase();
-        return users.filter(
-            (u) =>
-                u.login.toLowerCase().includes(query) ||
-                (u.full_name ?? "").toLowerCase().includes(query) ||
-                (u.email ?? "").toLowerCase().includes(query) ||
-                (u.telegram_id ?? "").toLowerCase().includes(query),
+        return customers.filter(
+            (c) =>
+                c.customer_name.toLowerCase().includes(query) ||
+                (c.contact_person ?? "").toLowerCase().includes(query) ||
+                (c.phone ?? "").toLowerCase().includes(query) ||
+                (c.email ?? "").toLowerCase().includes(query),
         );
-    }, [users, search]);
+    }, [customers, search]);
 
     const deleteHandle = useCallback(
-        async (user: User) => {
+        async (customer: Customer) => {
             const ok = await confirm({
-                title: "Удалить пользователя?",
-                description: `Вы уверены, что хотите удалить пользователя "${user.full_name || user.login}"?`,
+                title: "Удалить клиента?",
+                description: `Вы уверены, что хотите удалить клиента "${customer.customer_name}"?`,
                 cancelLabel: "Отменить",
                 confirmLabel: "Удалить",
                 variant: "danger",
@@ -34,18 +34,18 @@ export const CustomersPage = () => {
             if (!ok) return;
 
             try {
-                await deleteUser(user.user_id);
-                toast.success("Пользователь удалён");
+                await deleteCustomer(customer.customer_id);
+                toast.success("Клиент удалён");
             } catch (err) {
                 toast.error(err instanceof Error ? err.message : "Ошибка при удалении");
             }
         },
-        [deleteUser],
+        [deleteCustomer],
     );
 
     const updateHandle = useCallback(
-        (userId: number) => {
-            openModal("updateUser", { userId });
+        (customerId: number) => {
+            openModal("updateCustomer", { customerId });
         },
         [openModal],
     );
@@ -53,62 +53,74 @@ export const CustomersPage = () => {
     return (
         <Flex direction="column" gap="lg">
             <Flex justify="space-between" align="center" wrap="wrap" gap="md">
-                <h1>Пользователи / Клиенты</h1>
-                <Button onClick={() => openModal("createUser", {})}>+ Добавить</Button>
+                <h1>Клиенты</h1>
+                <Button onClick={() => openModal("createCustomer", {})}>+ Добавить клиента</Button>
             </Flex>
 
             <Flex align="center" gap="md" className={styles.card}>
                 <Input
-                    placeholder="Поиск по логину, ФИО, email или Telegram..."
+                    placeholder="Поиск по названию, контакту, телефону или email..."
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                 />
             </Flex>
 
             <Flex direction="column" gap="md" className={styles.card}>
-                <table className={styles.table}>
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Логин</th>
-                            <th>ФИО / Название</th>
-                            <th>Email</th>
-                            <th>Telegram</th>
-                            <th>Статус</th>
-                            <th>Действия</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {filteredUsers.map((user) => (
-                            <tr key={user.user_id}>
-                                <td className={styles.muted}>{user.user_id}</td>
-                                <td>{user.login}</td>
-                                <td>{user.full_name || "—"}</td>
-                                <td className={styles.muted}>{user.email || "—"}</td>
-                                <td className={styles.muted}>{user.telegram_id || "—"}</td>
-                                <td className={user.is_blocked === 1 ? styles.debt : ""}>
-                                    {user.is_blocked === 1 ? "Заблокирован" : "Активен"}
-                                </td>
-                                <td>
-                                    <Flex gap="xs">
-                                        <Button
-                                            variant="secondary"
-                                            onClick={() => updateHandle(user.user_id)}
-                                        >
-                                            Изменить
-                                        </Button>
-                                        <Button
-                                            variant="secondary"
-                                            onClick={() => deleteHandle(user)}
-                                        >
-                                            Удалить
-                                        </Button>
-                                    </Flex>
-                                </td>
+                {isLoading ? (
+                    <SpinnerLoader />
+                ) : (
+                    <table className={styles.table}>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Клиент</th>
+                                <th>Контактное лицо</th>
+                                <th>Телефон</th>
+                                <th>Email</th>
+                                <th>Действия</th>
                             </tr>
-                        ))}
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            {filteredCustomers.length === 0 ? (
+                                <tr>
+                                    <td colSpan={6} className={styles.muted}>
+                                        Клиенты не найдены
+                                    </td>
+                                </tr>
+                            ) : (
+                                filteredCustomers.map((customer) => (
+                                    <tr key={customer.customer_id}>
+                                        <td className={styles.muted}>{customer.customer_id}</td>
+                                        <td>{customer.customer_name}</td>
+                                        <td className={styles.muted}>
+                                            {customer.contact_person || "—"}
+                                        </td>
+                                        <td>{customer.phone || "—"}</td>
+                                        <td className={styles.muted}>{customer.email || "—"}</td>
+                                        <td>
+                                            <Flex gap="xs">
+                                                <Button
+                                                    variant="secondary"
+                                                    onClick={() =>
+                                                        updateHandle(customer.customer_id)
+                                                    }
+                                                >
+                                                    Изменить
+                                                </Button>
+                                                <Button
+                                                    variant="secondary"
+                                                    onClick={() => deleteHandle(customer)}
+                                                >
+                                                    Удалить
+                                                </Button>
+                                            </Flex>
+                                        </td>
+                                    </tr>
+                                ))
+                            )}
+                        </tbody>
+                    </table>
+                )}
             </Flex>
         </Flex>
     );

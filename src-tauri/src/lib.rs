@@ -18,7 +18,6 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_store::Builder::new().build())
         .plugin(db::build_sql_plugin())
-        .plugin(tauri_plugin_opener::init())
         .invoke_handler(tauri::generate_handler![hash_password, verify_password])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

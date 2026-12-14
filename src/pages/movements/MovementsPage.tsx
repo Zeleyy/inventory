@@ -2,7 +2,7 @@ import styles from "./MovementsPage.module.scss";
 import { useState } from "react";
 import { Link } from "react-router";
 import { Flex, Button, InputLabel, Select } from "@/shared/ui";
-import { exportWeeklyMovementsJson } from "@/features/movement";
+import { exportWeeklyMovements } from "@/features/movement";
 import { MovementType, useMovements } from "@/entities/movement";
 import { useWarehouses } from "@/entities/warehouse";
 import { useModalStore } from "@/shared/lib/stores";
@@ -29,7 +29,7 @@ const formatMovementDate = (isoDate: string) => {
 };
 
 export const MovementsPage = () => {
-    const { openModal } = useModalStore();
+    const openModal = useModalStore((s) => s.openModal);
 
     const [search, setSearch] = useState("");
     const [warehouseId, setWarehouseId] = useState<number | null>(null);
@@ -52,8 +52,8 @@ export const MovementsPage = () => {
             <Flex justify="space-between" align="center" gap="md" wrap="wrap">
                 <h1>Движение товаров</h1>
                 <Flex gap="sm">
-                    <Button onClick={() => void exportWeeklyMovementsJson()}>
-                        Экспорт за неделю (JSON)
+                    <Button variant="secondary" onClick={() => void exportWeeklyMovements()}>
+                        Экспорт за неделю (JSON / CSV)
                     </Button>
                     <Button onClick={() => openModal("createMovement", {})}>
                         + Новая операция
@@ -160,10 +160,21 @@ export const MovementsPage = () => {
                             </tr>
                         ) : (
                             movements.map((item) => {
-                                const isPositive = item.quantity > 0;
-                                const formattedQty = isPositive
+                                const isReceipt = item.operation_type === MovementType.Receipt;
+                                const isExpense =
+                                    item.operation_type === MovementType.Issue ||
+                                    item.operation_type === MovementType.Writeoff;
+                                const signType = isReceipt
+                                    ? "positive"
+                                    : isExpense
+                                      ? "negative"
+                                      : "neutral";
+
+                                const formattedQty = isReceipt
                                     ? `+${item.quantity}`
-                                    : `${item.quantity}`;
+                                    : isExpense
+                                      ? `-${item.quantity}`
+                                      : `${item.quantity}`;
 
                                 return (
                                     <tr key={item.stock_movement_id}>
@@ -179,13 +190,13 @@ export const MovementsPage = () => {
                                         <td>
                                             <Link
                                                 to={`/product/${item.product_id}`}
-                                                className={styles.link}
+                                                className={"link"}
                                             >
                                                 <strong>{item.sku}</strong> — {item.product_name}
                                             </Link>
                                         </td>
                                         <td>{item.warehouse_name}</td>
-                                        <td className={styles.qty} data-positive={isPositive}>
+                                        <td className={styles.qty} data-sign={signType}>
                                             {formattedQty}
                                         </td>
                                         <td>

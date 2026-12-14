@@ -1,12 +1,13 @@
 import { useState } from "react";
 import type { ModalComponentProps } from "@/shared/lib/stores";
 import { Button, Flex, InputLabel, Modal, Select } from "@/shared/ui";
-import { useCreateUser } from "@/entities/user";
+import { useCreateUser, useRoles } from "@/entities/user";
 import { toast } from "sonner";
 import { invoke } from "@tauri-apps/api/core";
 
 export const CreateUserModal = ({ onClose }: ModalComponentProps<"createUser">) => {
     const { mutate: createUser, isPending } = useCreateUser();
+    const { data: roles = [] } = useRoles();
 
     const [draft, setDraft] = useState({
         login: "",
@@ -15,7 +16,17 @@ export const CreateUserModal = ({ onClose }: ModalComponentProps<"createUser">) 
         email: "",
         telegramId: "",
         isBlocked: "0",
+        roleIds: [] as number[],
     });
+
+    const toggleRole = (roleId: number) => {
+        setDraft((prev) => ({
+            ...prev,
+            roleIds: prev.roleIds.includes(roleId)
+                ? prev.roleIds.filter((id) => id !== roleId)
+                : [...prev.roleIds, roleId],
+        }));
+    };
 
     const handleCreate = async () => {
         if (!draft.login.trim()) {
@@ -24,6 +35,10 @@ export const CreateUserModal = ({ onClose }: ModalComponentProps<"createUser">) 
         }
         if (!draft.password) {
             toast.error("Укажите пароль");
+            return;
+        }
+        if (draft.roleIds.length === 0) {
+            toast.error("Выберите хотя бы одну роль");
             return;
         }
 
@@ -35,6 +50,7 @@ export const CreateUserModal = ({ onClose }: ModalComponentProps<"createUser">) 
                 email: draft.email.trim() || null,
                 telegram_id: draft.telegramId.trim() || null,
                 is_blocked: Number(draft.isBlocked) === 1 ? 1 : 0,
+                role_ids: draft.roleIds,
             },
             {
                 onSuccess: () => {
@@ -99,6 +115,32 @@ export const CreateUserModal = ({ onClose }: ModalComponentProps<"createUser">) 
                     value={draft.telegramId}
                     onChange={(e) => setDraft((p) => ({ ...p, telegramId: e.target.value }))}
                 />
+
+                <Flex direction="column" gap="xs">
+                    <label style={{ fontSize: "0.875rem" }}>Роли *</label>
+                    <Flex wrap="wrap" gap="md">
+                        {roles.map((role) => (
+                            <label
+                                key={role.role_id}
+                                style={{
+                                    display: "flex",
+                                    alignItems: "center",
+                                    gap: "6px",
+                                    cursor: "pointer",
+                                    fontSize: "0.875rem",
+                                }}
+                            >
+                                <input
+                                    type="checkbox"
+                                    checked={draft.roleIds.includes(role.role_id)}
+                                    onChange={() => toggleRole(role.role_id)}
+                                />
+                                {role.role_name}
+                            </label>
+                        ))}
+                    </Flex>
+                </Flex>
+
                 <Flex direction="column" gap="xs">
                     <label style={{ fontSize: "0.875rem" }}>Статус</label>
                     <Select

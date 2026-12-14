@@ -1,11 +1,11 @@
 import { useMutation } from "@tanstack/react-query";
-import type { CreateUserInput } from "./types";
+import type { UserInput } from "./types";
 import { getDb, queryClient } from "@/shared/api";
 import { userKeys } from "../api";
 
 export const useCreateUser = () => {
     return useMutation({
-        mutationFn: async (data: CreateUserInput) => {
+        mutationFn: async (data: UserInput) => {
             const db = await getDb();
 
             const dupLogin = await db.select<{ count: number }[]>(
@@ -26,7 +26,7 @@ export const useCreateUser = () => {
                 }
             }
 
-            await db.execute(
+            const res = await db.execute(
                 `
                     INSERT INTO users (login, password_hash, full_name, email, telegram_id, is_blocked)
                     VALUES ($1, $2, $3, $4, $5, $6)
@@ -40,6 +40,16 @@ export const useCreateUser = () => {
                     data.is_blocked,
                 ],
             );
+
+            const newUserId = res.lastInsertId;
+            if (newUserId && data.role_ids.length > 0) {
+                for (const roleId of data.role_ids) {
+                    await db.execute("INSERT INTO user_roles (user_id, role_id) VALUES ($1, $2)", [
+                        newUserId,
+                        roleId,
+                    ]);
+                }
+            }
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: userKeys.lists() });

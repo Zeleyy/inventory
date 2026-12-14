@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 import { EmptyState } from "@/shared/ui";
 
-export function NotFoundPage() {
+export const NotFoundPage = () => {
     return (
         <EmptyState
             title={"Страница не найдена"}
@@ -12,4 +12,4 @@ export function NotFoundPage() {
             }
         />
     );
-}
+};

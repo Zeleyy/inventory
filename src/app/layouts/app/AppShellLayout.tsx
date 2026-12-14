@@ -6,6 +6,7 @@ import { useSettingsStore } from "@/shared/lib/stores";
 import { useAuthStore, type AuthUser } from "@/entities/auth";
 import { Sidebar, type NavItem } from "@/widgets/sidebar";
 import { ConfirmHost, ModalHost } from "@/app/overlays";
+import { useAutoBackup } from "@/entities/backup";
 
 type DropdownItems = NonNullable<DropdownProps["items"]>;
 
@@ -23,6 +24,7 @@ export const AppShellLayout = ({ navLabel, links, getExtraUserMenuItems }: AppSh
     const toggleTheme = useSettingsStore((s) => s.toggleTheme);
     const user = useAuthStore((s) => s.user);
     const logout = useAuthStore((s) => s.logout);
+    useAutoBackup();
 
     const navItems = useMemo<NavItem[]>(() => {
         if (!user) return [];
@@ -32,7 +34,7 @@ export const AppShellLayout = ({ navLabel, links, getExtraUserMenuItems }: AppSh
         return [
             {
                 label: navLabel,
-                shrink: true,
+                shrink: false,
                 children: links,
             },
             {

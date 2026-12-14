@@ -1,1 +1,2 @@
-export { exportPriceListJson } from "./export";
+export { exportPriceList } from "./export";
+export { importProductsWithDialog } from "./import";

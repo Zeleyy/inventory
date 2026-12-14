@@ -15,5 +15,10 @@ export const modalRegistry: Registry = {
     updateProduct: lazy(() => import("@/features/product/ui/update-product-modal")),
     createUser: lazy(() => import("@/features/user/ui/create-user-modal")),
     updateUser: lazy(() => import("@/features/user/ui/update-user-modal")),
+    createCustomer: lazy(() => import("@/features/customer/ui/create-customer-modal")),
+    updateCustomer: lazy(() => import("@/features/customer/ui/update-customer-modal")),
     logDetails: lazy(() => import("@/features/log/ui/log-detail-modal")),
+    createDocument: lazy(() => import("@/features/document/ui/create-document-modal")),
+    addDocumentItem: lazy(() => import("@/features/document/ui/add-document-item-modal")),
+    notificationRule: lazy(() => import("@/features/notification/ui/notification-rule-modal")),
 };

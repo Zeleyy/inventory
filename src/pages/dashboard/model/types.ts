@@ -1,6 +1,6 @@
 export type Period = "week" | "month" | "quarter" | "year";
 
-export interface KpiMetric {
+interface KpiMetric {
     id: "revenue" | "sold" | "avgCheck" | "turnover" | "service";
     title: string;
     value: string;
@@ -8,19 +8,19 @@ export interface KpiMetric {
     isPositive: boolean;
 }
 
-export interface RevenuePoint {
+interface RevenuePoint {
     label: string;
     value: number;
     percent: number;
 }
 
-export interface CategoryShareItem {
+interface CategoryShareItem {
     name: string;
     share: number;
     amount: string;
 }
 
-export interface TopProductItem {
+interface TopProductItem {
     id: number;
     name: string;
     sold: number;

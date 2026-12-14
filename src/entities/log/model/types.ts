@@ -1,4 +1,4 @@
-export type AuditAction = "create" | "update" | "delete" | "view" | "approve";
+type AuditAction = "create" | "update" | "delete" | "view" | "approve";
 
 export interface AuditLogRow {
     log_id: number;

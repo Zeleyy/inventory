@@ -1,105 +1,197 @@
 import styles from "./ReportsPage.module.scss";
 import { useState } from "react";
-import { Button, Flex, Input, ProgressBar, Select } from "@/shared/ui";
-
-type ReportType = "stocks" | "salesByCategory" | "abc" | "turnover" | "deficit";
+import { Button, Flex, Input, ProgressBar, Select, SpinnerLoader } from "@/shared/ui";
+import { useWarehouses } from "@/entities/warehouse";
+import { useCategories } from "@/entities/category";
+import {
+    useStocksReport,
+    useSalesByCategoryReport,
+    useAbcReport,
+    useTurnoverReport,
+    useDeficitReport,
+    type ReportFilters,
+    type ReportType,
+} from "@/entities/report";
+import { exportObjectsToXlsx } from "@/shared/lib/utils";
+import { toast } from "sonner";
 
 const REPORT_OPTIONS = [
-    { value: "stocks", label: "1. Остатки товаров на складах" },
-    { value: "salesByCategory", label: "2. Продажи по товарным категориям" },
+    { value: "salesByCategory", label: "1. Продажи по товарным категориям" },
+    { value: "stocks", label: "2. Остатки товаров на складах" },
     { value: "abc", label: "3. ABC-анализ товарного ассортимента" },
     { value: "turnover", label: "4. Оборачиваемость товарных запасов" },
     { value: "deficit", label: "5. Товары с риском дефицита" },
 ];
 
-const MOCK_STOCKS_REPORT = [
-    {
-        sku: "EL-001",
-        name: "Беспроводные наушники Pro",
-        warehouse: "Основной склад",
-        qty: 45,
-        unit: "шт.",
-    },
-    { sku: "AC-014", name: "Кабель USB-C 2м", warehouse: "Основной склад", qty: 4, unit: "шт." },
-    {
-        sku: "EL-009",
-        name: "Зарядное устройство 65W",
-        warehouse: "Розничный магазин",
-        qty: 0,
-        unit: "шт.",
-    },
-];
-
-const MOCK_SALES_CATEGORY = [
-    {
-        category: "Электроника",
-        sold: 730,
-        revenue: 626000,
-        avgCheck: 4850,
-        share: 65,
-        growth: "+14%",
-    },
-    {
-        category: "Аксессуары",
-        sold: 1240,
-        revenue: 210000,
-        avgCheck: 890,
-        share: 22,
-        growth: "+5%",
-    },
-    {
-        category: "Комплектующие",
-        sold: 190,
-        revenue: 125000,
-        avgCheck: 3100,
-        share: 13,
-        growth: "-3%",
-    },
-];
-
-const MOCK_ABC = [
-    { sku: "EL-001", name: "Беспроводные наушники Pro", revenue: 378000, share: 52, group: "A" },
-    { sku: "AC-014", name: "Кабель USB-C 2м", revenue: 294000, share: 33, group: "B" },
-    { sku: "EL-009", name: "Зарядное устройство 65W", revenue: 54000, share: 15, group: "C" },
-];
-
-const MOCK_TURNOVER = [
-    {
-        sku: "AC-014",
-        name: "Кабель USB-C 2м",
-        avgStock: 40,
-        cogs: 117600,
-        ratio: 2.94,
-        status: "Норма",
-    },
-    {
-        sku: "EL-009",
-        name: "Зарядное устройство 65W",
-        avgStock: 30,
-        cogs: 21000,
-        ratio: 0.7,
-        status: "Залежалый",
-    },
-];
-
-const MOCK_DEFICIT = [
-    { sku: "AC-014", name: "Кабель USB-C 2м", stock: 4, dailySales: 2.5, daysLeft: 1.6 },
-    { sku: "EL-009", name: "Зарядное устройство 65W", stock: 0, dailySales: 1.2, daysLeft: 0 },
-];
+const getDefaultDates = () => {
+    const now = new Date();
+    const monthAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+    return {
+        from: monthAgo.toISOString().slice(0, 10),
+        to: now.toISOString().slice(0, 10),
+    };
+};
 
 export const ReportsPage = () => {
+    const defaults = getDefaultDates();
+
     const [reportType, setReportType] = useState<ReportType>("salesByCategory");
-    const [dateFrom, setDateFrom] = useState("2026-11-13");
-    const [dateTo, setDateTo] = useState("2026-12-13");
+    const [dateFrom, setDateFrom] = useState(defaults.from);
+    const [dateTo, setDateTo] = useState(defaults.to);
     const [warehouse, setWarehouse] = useState("all");
     const [category, setCategory] = useState("all");
+
+    const [appliedFilters, setAppliedFilters] = useState<ReportFilters>({
+        dateFrom: defaults.from,
+        dateTo: defaults.to,
+        warehouseId: "all",
+        categoryId: "all",
+    });
+
+    const { data: warehouses = [] } = useWarehouses();
+    const { data: categories = [] } = useCategories();
+
+    const stocksQuery = useStocksReport(appliedFilters, reportType === "stocks");
+    const salesQuery = useSalesByCategoryReport(appliedFilters, reportType === "salesByCategory");
+    const abcQuery = useAbcReport(appliedFilters, reportType === "abc");
+    const turnoverQuery = useTurnoverReport(appliedFilters, reportType === "turnover");
+    const deficitQuery = useDeficitReport(appliedFilters, reportType === "deficit");
+
+    const handleBuildReport = () => {
+        setAppliedFilters({
+            dateFrom,
+            dateTo,
+            warehouseId: warehouse,
+            categoryId: category,
+        });
+    };
+
+    const isLoading =
+        (reportType === "salesByCategory" && salesQuery.isLoading) ||
+        (reportType === "stocks" && stocksQuery.isLoading) ||
+        (reportType === "abc" && abcQuery.isLoading) ||
+        (reportType === "turnover" && turnoverQuery.isLoading) ||
+        (reportType === "deficit" && deficitQuery.isLoading);
+
+    const handleExportExcel = async () => {
+        try {
+            let exported = false;
+
+            if (reportType === "stocks") {
+                const rows = stocksQuery.data ?? [];
+                exported = await exportObjectsToXlsx(
+                    `ostatki_${appliedFilters.dateTo}.xlsx`,
+                    rows,
+                    [
+                        { header: "Артикул", type: String, value: (r) => r.sku, width: 16 },
+                        { header: "Товар", type: String, value: (r) => r.name, width: 32 },
+                        { header: "Склад", type: String, value: (r) => r.warehouse, width: 22 },
+                        { header: "Остаток", type: Number, value: (r) => r.qty, width: 14 },
+                        { header: "Ед. изм.", type: String, value: (r) => r.unit, width: 10 },
+                    ],
+                );
+            } else if (reportType === "salesByCategory") {
+                const rows = salesQuery.data ?? [];
+                exported = await exportObjectsToXlsx(
+                    `prodazhi_po_kategoriyam_${appliedFilters.dateFrom}_${appliedFilters.dateTo}.xlsx`,
+                    rows,
+                    [
+                        { header: "Категория", type: String, value: (r) => r.category, width: 25 },
+                        { header: "Продано, шт.", type: Number, value: (r) => r.sold, width: 15 },
+                        { header: "Выручка, ₽", type: Number, value: (r) => r.revenue, width: 18 },
+                        {
+                            header: "Средний чек, ₽",
+                            type: Number,
+                            value: (r) => r.avgCheck,
+                            width: 18,
+                        },
+                        { header: "Доля, %", type: Number, value: (r) => r.share, width: 12 },
+                        { header: "Динамика", type: String, value: (r) => r.growth, width: 14 },
+                    ],
+                );
+            } else if (reportType === "abc") {
+                const rows = abcQuery.data ?? [];
+                exported = await exportObjectsToXlsx(
+                    `abc_analiz_${appliedFilters.dateFrom}_${appliedFilters.dateTo}.xlsx`,
+                    rows,
+                    [
+                        { header: "Артикул", type: String, value: (r) => r.sku, width: 16 },
+                        { header: "Товар", type: String, value: (r) => r.name, width: 32 },
+                        { header: "Выручка, ₽", type: Number, value: (r) => r.revenue, width: 18 },
+                        { header: "Доля, %", type: Number, value: (r) => r.share, width: 12 },
+                        { header: "Группа ABC", type: String, value: (r) => r.group, width: 14 },
+                    ],
+                );
+            } else if (reportType === "turnover") {
+                const rows = turnoverQuery.data ?? [];
+                exported = await exportObjectsToXlsx(
+                    `oborachivaemost_${appliedFilters.dateFrom}_${appliedFilters.dateTo}.xlsx`,
+                    rows,
+                    [
+                        { header: "Артикул", type: String, value: (r) => r.sku, width: 16 },
+                        { header: "Товар", type: String, value: (r) => r.name, width: 32 },
+                        {
+                            header: "Средний запас",
+                            type: Number,
+                            value: (r) => r.avgStock,
+                            width: 16,
+                        },
+                        {
+                            header: "Себестоимость, ₽",
+                            type: Number,
+                            value: (r) => r.cogs,
+                            width: 18,
+                        },
+                        { header: "Коэффициент", type: Number, value: (r) => r.ratio, width: 15 },
+                        { header: "Статус", type: String, value: (r) => r.status, width: 15 },
+                    ],
+                );
+            } else if (reportType === "deficit") {
+                const rows = deficitQuery.data ?? [];
+                exported = await exportObjectsToXlsx(
+                    `deficit_${appliedFilters.dateTo}.xlsx`,
+                    rows,
+                    [
+                        { header: "Артикул", type: String, value: (r) => r.sku, width: 16 },
+                        { header: "Товар", type: String, value: (r) => r.name, width: 32 },
+                        {
+                            header: "Текущий остаток",
+                            type: Number,
+                            value: (r) => r.stock,
+                            width: 18,
+                        },
+                        {
+                            header: "Расход в день",
+                            type: Number,
+                            value: (r) => r.dailySales,
+                            width: 16,
+                        },
+                        {
+                            header: "Дней до исчерпания",
+                            type: Number,
+                            value: (r) => r.daysLeft,
+                            width: 20,
+                        },
+                    ],
+                );
+            }
+
+            if (exported) {
+                toast.success("Отчёт успешно экспортирован в Excel");
+            }
+        } catch (err) {
+            toast.error(err instanceof Error ? err.message : `Ошибка при экспорте в Excel: ${err}`);
+        }
+    };
 
     return (
         <Flex direction="column" gap="lg">
             <Flex justify="space-between" align="center" wrap="wrap" gap="md">
                 <h1>Аналитические отчёты</h1>
                 <Flex wrap="wrap" gap="sm">
-                    <Button variant="secondary">Экспорт в Excel (.xlsx)</Button>
+                    <Button variant="secondary" onClick={() => handleExportExcel()}>
+                        Экспорт в Excel (.xlsx)
+                    </Button>
                 </Flex>
             </Flex>
 
@@ -116,7 +208,6 @@ export const ReportsPage = () => {
                         value={dateFrom}
                         onChange={(e) => setDateFrom(e.target.value)}
                     />
-                    <span>—</span>
                     <Input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} />
 
                     <Select
@@ -124,8 +215,10 @@ export const ReportsPage = () => {
                         onChange={(val) => setWarehouse(String(val))}
                         options={[
                             { value: "all", label: "Все склады" },
-                            { value: "1", label: "Основной склад" },
-                            { value: "2", label: "Розничный магазин" },
+                            ...warehouses.map((w) => ({
+                                value: String(w.warehouse_id),
+                                label: w.warehouse_name,
+                            })),
                         ]}
                     />
 
@@ -134,20 +227,22 @@ export const ReportsPage = () => {
                         onChange={(val) => setCategory(String(val))}
                         options={[
                             { value: "all", label: "Все категории" },
-                            { value: "1", label: "Электроника" },
-                            { value: "2", label: "Аксессуары" },
+                            ...categories.map((c) => ({
+                                value: String(c.category_id),
+                                label: c.category_name,
+                            })),
                         ]}
                     />
 
-                    <Button>Сформировать</Button>
+                    <Button onClick={handleBuildReport}>Сформировать</Button>
                 </Flex>
             </Flex>
 
-            {reportType === "salesByCategory" && (
+            {reportType === "salesByCategory" && (salesQuery.data?.length ?? 0) > 0 && (
                 <Flex direction="column" gap="md" className={styles.card}>
                     <h3>Доля категорий в выручке</h3>
                     <Flex direction="column" gap="sm">
-                        {MOCK_SALES_CATEGORY.map((row) => (
+                        {salesQuery.data!.map((row) => (
                             <Flex key={row.category} direction="column" gap="xs">
                                 <Flex justify="space-between">
                                     <span>{row.category}</span>
@@ -165,141 +260,149 @@ export const ReportsPage = () => {
             <Flex direction="column" gap="md" className={styles.card}>
                 <h3>Результаты отчёта</h3>
 
-                {reportType === "stocks" && (
-                    <table className={styles.table}>
-                        <thead>
-                            <tr>
-                                <th>Артикул</th>
-                                <th>Товар</th>
-                                <th>Склад</th>
-                                <th>Остаток</th>
-                                <th>Ед. изм.</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {MOCK_STOCKS_REPORT.map((row) => (
-                                <tr key={`${row.sku}-${row.warehouse}`}>
-                                    <td className={styles.muted}>{row.sku}</td>
-                                    <td>{row.name}</td>
-                                    <td>{row.warehouse}</td>
-                                    <td className={row.qty === 0 ? styles.danger : ""}>
-                                        {row.qty}
-                                    </td>
-                                    <td>{row.unit}</td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                )}
+                {isLoading ? (
+                    <SpinnerLoader />
+                ) : (
+                    <>
+                        {reportType === "stocks" && (
+                            <table className={styles.table}>
+                                <thead>
+                                    <tr>
+                                        <th>Артикул</th>
+                                        <th>Товар</th>
+                                        <th>Склад</th>
+                                        <th>Остаток</th>
+                                        <th>Ед. изм.</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {(stocksQuery.data ?? []).map((row) => (
+                                        <tr key={`${row.sku}-${row.warehouse}`}>
+                                            <td className={styles.muted}>{row.sku}</td>
+                                            <td>{row.name}</td>
+                                            <td>{row.warehouse}</td>
+                                            <td className={row.qty === 0 ? styles.danger : ""}>
+                                                {row.qty}
+                                            </td>
+                                            <td>{row.unit}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        )}
 
-                {reportType === "salesByCategory" && (
-                    <table className={styles.table}>
-                        <thead>
-                            <tr>
-                                <th>Категория</th>
-                                <th>Продано, шт.</th>
-                                <th>Выручка</th>
-                                <th>Средний чек</th>
-                                <th>Доля в выручке</th>
-                                <th>Динамика</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {MOCK_SALES_CATEGORY.map((row) => (
-                                <tr key={row.category}>
-                                    <td>{row.category}</td>
-                                    <td>{row.sold}</td>
-                                    <td>{row.revenue.toLocaleString()} ₽</td>
-                                    <td>{row.avgCheck.toLocaleString()} ₽</td>
-                                    <td>{row.share}%</td>
-                                    <td>{row.growth}</td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                )}
+                        {reportType === "salesByCategory" && (
+                            <table className={styles.table}>
+                                <thead>
+                                    <tr>
+                                        <th>Категория</th>
+                                        <th>Продано, шт.</th>
+                                        <th>Выручка</th>
+                                        <th>Средний чек</th>
+                                        <th>Доля в выручке</th>
+                                        <th>Динамика</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {(salesQuery.data ?? []).map((row) => (
+                                        <tr key={row.category}>
+                                            <td>{row.category}</td>
+                                            <td>{row.sold}</td>
+                                            <td>{row.revenue.toLocaleString()} ₽</td>
+                                            <td>{row.avgCheck.toLocaleString()} ₽</td>
+                                            <td>{row.share}%</td>
+                                            <td>{row.growth}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        )}
 
-                {reportType === "abc" && (
-                    <table className={styles.table}>
-                        <thead>
-                            <tr>
-                                <th>Артикул</th>
-                                <th>Товар</th>
-                                <th>Выручка</th>
-                                <th>Доля, %</th>
-                                <th>Группа ABC</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {MOCK_ABC.map((row) => (
-                                <tr key={row.sku}>
-                                    <td className={styles.muted}>{row.sku}</td>
-                                    <td>{row.name}</td>
-                                    <td>{row.revenue.toLocaleString()} ₽</td>
-                                    <td>{row.share}%</td>
-                                    <td>
-                                        <strong>Группа {row.group}</strong>
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                )}
+                        {reportType === "abc" && (
+                            <table className={styles.table}>
+                                <thead>
+                                    <tr>
+                                        <th>Артикул</th>
+                                        <th>Товар</th>
+                                        <th>Выручка</th>
+                                        <th>Доля, %</th>
+                                        <th>Группа ABC</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {(abcQuery.data ?? []).map((row) => (
+                                        <tr key={row.sku}>
+                                            <td className={styles.muted}>{row.sku}</td>
+                                            <td>{row.name}</td>
+                                            <td>{row.revenue.toLocaleString()} ₽</td>
+                                            <td>{row.share}%</td>
+                                            <td>
+                                                <strong>Группа {row.group}</strong>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        )}
 
-                {reportType === "turnover" && (
-                    <table className={styles.table}>
-                        <thead>
-                            <tr>
-                                <th>Артикул</th>
-                                <th>Товар</th>
-                                <th>Средний запас</th>
-                                <th>Себестоимость продаж</th>
-                                <th>Коэф. оборачиваемости</th>
-                                <th>Статус</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {MOCK_TURNOVER.map((row) => (
-                                <tr key={row.sku}>
-                                    <td className={styles.muted}>{row.sku}</td>
-                                    <td>{row.name}</td>
-                                    <td>{row.avgStock} шт.</td>
-                                    <td>{row.cogs.toLocaleString()} ₽</td>
-                                    <td>{row.ratio}</td>
-                                    <td className={row.ratio < 1 ? styles.danger : ""}>
-                                        {row.status}
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                )}
+                        {reportType === "turnover" && (
+                            <table className={styles.table}>
+                                <thead>
+                                    <tr>
+                                        <th>Артикул</th>
+                                        <th>Товар</th>
+                                        <th>Средний запас</th>
+                                        <th>Себестоимость продаж</th>
+                                        <th>Коэф. оборачиваемости</th>
+                                        <th>Статус</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {(turnoverQuery.data ?? []).map((row) => (
+                                        <tr key={row.sku}>
+                                            <td className={styles.muted}>{row.sku}</td>
+                                            <td>{row.name}</td>
+                                            <td>{row.avgStock} шт.</td>
+                                            <td>{row.cogs.toLocaleString()} ₽</td>
+                                            <td>{row.ratio}</td>
+                                            <td className={row.ratio < 1 ? styles.danger : ""}>
+                                                {row.status}
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        )}
 
-                {reportType === "deficit" && (
-                    <table className={styles.table}>
-                        <thead>
-                            <tr>
-                                <th>Артикул</th>
-                                <th>Товар</th>
-                                <th>Текущий остаток</th>
-                                <th>Среднедневные продажи</th>
-                                <th>Дней до исчерпания</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {MOCK_DEFICIT.map((row) => (
-                                <tr key={row.sku}>
-                                    <td className={styles.muted}>{row.sku}</td>
-                                    <td>{row.name}</td>
-                                    <td>{row.stock} шт.</td>
-                                    <td>{row.dailySales} шт./день</td>
-                                    <td className={row.daysLeft < 3 ? styles.danger : ""}>
-                                        {row.daysLeft} дн.
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
+                        {reportType === "deficit" && (
+                            <table className={styles.table}>
+                                <thead>
+                                    <tr>
+                                        <th>Артикул</th>
+                                        <th>Товар</th>
+                                        <th>Текущий остаток</th>
+                                        <th>Среднедневные продажи</th>
+                                        <th>Дней до исчерпания</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {(deficitQuery.data ?? []).map((row) => (
+                                        <tr key={row.sku}>
+                                            <td className={styles.muted}>{row.sku}</td>
+                                            <td>{row.name}</td>
+                                            <td>{row.stock} шт.</td>
+                                            <td>{row.dailySales} шт./день</td>
+                                            <td className={row.daysLeft < 3 ? styles.danger : ""}>
+                                                {row.daysLeft === 999
+                                                    ? "Нет расхода"
+                                                    : `${row.daysLeft} дн.`}
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        )}
+                    </>
                 )}
             </Flex>
         </Flex>

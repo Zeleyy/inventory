@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { ModalComponentProps } from "@/shared/lib/stores";
 import { Button, Flex, InputLabel, Modal, Select, SpinnerLoader } from "@/shared/ui";
-import { useUser, useUpdateUser } from "@/entities/user";
+import { useUser, useUpdateUser, useRoles } from "@/entities/user";
 import { toast } from "sonner";
 import { useAuthStore } from "@/entities/auth";
 import { invoke } from "@tauri-apps/api/core";
@@ -10,6 +10,7 @@ export const UpdateUserModal = ({ userId, onClose }: ModalComponentProps<"update
     const currentUser = useAuthStore((s) => s.user);
 
     const { data: user, isLoading } = useUser(userId);
+    const { data: roles = [] } = useRoles();
     const { mutate: updateUser, isPending } = useUpdateUser();
 
     const [draft, setDraft] = useState({
@@ -18,7 +19,8 @@ export const UpdateUserModal = ({ userId, onClose }: ModalComponentProps<"update
         email: "",
         telegramId: "",
         isBlocked: "0",
-        password: undefined,
+        password: "",
+        roleIds: [] as number[],
     });
 
     useEffect(() => {
@@ -29,10 +31,22 @@ export const UpdateUserModal = ({ userId, onClose }: ModalComponentProps<"update
                 email: user.email ?? "",
                 telegramId: user.telegram_id ?? "",
                 isBlocked: String(user.is_blocked),
-                password: currentUser.user_id === user.user_id ? "" : undefined,
+                password: "",
+                roleIds: user.roles.map((r) => r.role_id),
             });
         }
     }, [user]);
+
+    const toggleRole = (roleId: number) => {
+        setDraft((prev) => ({
+            ...prev,
+            roleIds: prev.roleIds.includes(roleId)
+                ? prev.roleIds.filter((id) => id !== roleId)
+                : [...prev.roleIds, roleId],
+        }));
+    };
+
+    const isSelf = Boolean(currentUser && user && currentUser.user_id === user.user_id);
 
     const handleUpdate = async () => {
         if (!user) return;
@@ -41,6 +55,15 @@ export const UpdateUserModal = ({ userId, onClose }: ModalComponentProps<"update
             toast.error("Укажите логин");
             return;
         }
+        if (draft.roleIds.length === 0) {
+            toast.error("Выберите хотя бы одну роль");
+            return;
+        }
+
+        const passwordHash =
+            isSelf && draft.password.trim().length > 0
+                ? await invoke<string>("hash_password", { password: draft.password })
+                : undefined;
 
         updateUser(
             {
@@ -51,10 +74,8 @@ export const UpdateUserModal = ({ userId, onClose }: ModalComponentProps<"update
                     email: draft.email.trim() || null,
                     telegram_id: draft.telegramId.trim() || null,
                     is_blocked: Number(draft.isBlocked) === 1 ? 1 : 0,
-                    password_hash:
-                        currentUser.user_id === user.user_id
-                            ? await invoke<string>("hash_password", { password: draft.password })
-                            : undefined,
+                    password_hash: passwordHash,
+                    role_ids: draft.roleIds,
                 },
             },
             {
@@ -100,14 +121,15 @@ export const UpdateUserModal = ({ userId, onClose }: ModalComponentProps<"update
                         value={draft.fullName}
                         onChange={(e) => setDraft((p) => ({ ...p, fullName: e.target.value }))}
                     />
-                    {currentUser.user_id === user.user_id && (
+                    {isSelf && (
                         <InputLabel
-                            label="Пароль"
+                            label="Новый пароль (оставьте пустым, чтобы не менять)"
+                            type="password"
+                            placeholder="••••••••"
                             value={draft.password}
                             onChange={(e) => setDraft((p) => ({ ...p, password: e.target.value }))}
                         />
                     )}
-
                     <InputLabel
                         label="Email"
                         type="email"
@@ -119,6 +141,32 @@ export const UpdateUserModal = ({ userId, onClose }: ModalComponentProps<"update
                         value={draft.telegramId}
                         onChange={(e) => setDraft((p) => ({ ...p, telegramId: e.target.value }))}
                     />
+
+                    <Flex direction="column" gap="xs">
+                        <label style={{ fontSize: "0.875rem" }}>Роли *</label>
+                        <Flex wrap="wrap" gap="md">
+                            {roles.map((role) => (
+                                <label
+                                    key={role.role_id}
+                                    style={{
+                                        display: "flex",
+                                        alignItems: "center",
+                                        gap: "6px",
+                                        cursor: "pointer",
+                                        fontSize: "0.875rem",
+                                    }}
+                                >
+                                    <input
+                                        type="checkbox"
+                                        checked={draft.roleIds.includes(role.role_id)}
+                                        onChange={() => toggleRole(role.role_id)}
+                                    />
+                                    {role.role_name}
+                                </label>
+                            ))}
+                        </Flex>
+                    </Flex>
+
                     <Flex direction="column" gap="xs">
                         <label style={{ fontSize: "0.875rem" }}>Статус</label>
                         <Select

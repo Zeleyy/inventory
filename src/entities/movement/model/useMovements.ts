@@ -3,7 +3,7 @@ import { movementsKeys } from "../api";
 import type { Movement, MovementType } from "./types";
 import { getDb } from "@/shared/api";
 
-export interface MovementFilters {
+interface MovementFilters {
     search?: string;
     dateFrom?: string;
     dateTo?: string;
