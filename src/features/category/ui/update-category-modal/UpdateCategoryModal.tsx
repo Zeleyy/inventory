@@ -1,26 +1,25 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useCategory, useUpdateCategory } from "@/entities/category";
 import type { ModalComponentProps } from "@/shared/lib/stores";
 import { Button, Flex, InputLabel, Modal, SpinnerLoader } from "@/shared/ui";
 
-export const updateCategoryModal = ({
+export const UpdateCategoryModal = ({
     categoryId,
     onClose,
 }: ModalComponentProps<"updateCategory">) => {
     const { data: category, isLoading } = useCategory(categoryId);
     const { mutate: updateCategory, isPending } = useUpdateCategory();
 
+    const [filledFor, setFilledFor] = useState<number | null>(null);
     const [draft, setDraft] = useState({ categoryName: "", description: "" });
 
-    useEffect(() => {
-        console.log("effect fired, category =", category);
-        if (category) {
-            setDraft({
-                categoryName: category.category_name ?? "",
-                description: category.description ?? "",
-            });
-        }
-    }, [category]);
+    if (category && filledFor !== categoryId) {
+        setFilledFor(categoryId);
+        setDraft({
+            categoryName: category.category_name ?? "",
+            description: category.description ?? "",
+        });
+    }
 
     const handleUpdate = () => {
         if (!category) return;

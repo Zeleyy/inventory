@@ -3,7 +3,7 @@ import type { ModalComponentProps } from "@/shared/lib/stores";
 import { Button, Flex, InputLabel, Modal } from "@/shared/ui";
 import { useCreateCategory } from "@/entities/category";
 
-export const createCategoryModal = ({ onClose }: ModalComponentProps<"createCategory">) => {
+export const CreateCategoryModal = ({ onClose }: ModalComponentProps<"createCategory">) => {
     const { mutate: createCategory, isPending } = useCreateCategory();
 
     const [draft, setDraft] = useState({ categoryName: "", description: "" });
