@@ -52,6 +52,16 @@ export interface CreateDocumentInput {
     items: DocumentItemInput[];
 }
 
+export interface UpdateDocumentInput {
+    doc_type: DocumentType;
+    status: DocumentStatus;
+    warehouse_id: number | null;
+    supplier_id: number | null;
+    discount_amount: number;
+    manager_id: number | null;
+    due_date: number | null;
+}
+
 export interface DocumentItemDetail {
     document_item_id: number;
     document_id: number;

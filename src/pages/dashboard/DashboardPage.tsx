@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, Flex, ProgressBar, Select, SpinnerLoader } from "@/shared/ui"; // поправь импорты под свои компоненты
+import { Button, Flex, ProgressBar, Select, SpinnerLoader } from "@/shared/ui";
 import styles from "./DashboardPage.module.scss";
 import { useDashboardData, type Period } from "./model";
 

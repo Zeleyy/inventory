@@ -37,7 +37,6 @@ export const ProcurementPage = () => {
     const [periodN, setPeriodN] = useState<number>(3);
     const [alpha, setAlpha] = useState<number>(0.3);
 
-    // Состояние ручной корректировки
     const [isAdjustOpen, setIsAdjustOpen] = useState(false);
     const [adjustMode, setAdjustMode] = useState<"coef" | "manual">("coef");
     const [coef, setCoef] = useState<number>(1.5);
@@ -49,7 +48,6 @@ export const ProcurementPage = () => {
         reason: string;
     } | null>(null);
 
-    // Выбираем первый товар после загрузки списка, если не передан в URL
     useEffect(() => {
         if (products.length > 0 && !products.some((p) => p.product_id === selectedProductId)) {
             setSelectedProductId(products[0].product_id);
@@ -70,7 +68,6 @@ export const ProcurementPage = () => {
     const { data: weeklySales = [] } = useProductWeeklySales(activeId, 10);
     const { data: forecastHistory = [] } = useProductForecasts(activeId);
 
-    // Расчёт базового прогноза
     const baseForecast = useMemo(() => {
         if (weeklySales.length === 0) return 0;
         const values = weeklySales.map((w) => w.quantity);
@@ -147,10 +144,8 @@ export const ProcurementPage = () => {
         if (!product || recommendedQty <= 0) return;
 
         try {
-            // 1. Фиксируем прогноз в demand_forecasts
             await saveForecast(buildForecastPayload());
 
-            // 2. Создаём документ «Заказ поставщику» (order)
             const defaultWarehouseId = warehouses[0]?.warehouse_id ?? null;
             const docId = await createDocument({
                 doc_type: DocumentType.Order,

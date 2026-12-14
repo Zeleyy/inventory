@@ -19,7 +19,6 @@ export interface ImportReport {
     cancelled?: boolean;
 }
 
-// Разбор одной строки CSV с учётом кавычек
 const splitCsvLine = (line: string, delimiter: string): string[] => {
     const result: string[] = [];
     let current = "";
@@ -50,7 +49,6 @@ const parseCsv = (content: string): Record<string, string>[] => {
     const lines = clean.split(/\r?\n/).filter((line) => line.trim().length > 0);
     if (lines.length < 2) return [];
 
-    // Считаем, чего больше в первой строке: ";" или ","
     const semicolons = (lines[0].match(/;/g) || []).length;
     const commas = (lines[0].match(/,/g) || []).length;
     const delimiter = semicolons >= commas ? ";" : ",";
@@ -79,7 +77,6 @@ const isBlank = (v: unknown): boolean =>
 
 const parseNumber = (v: unknown): number => {
     if (typeof v === "number") return v;
-    // Заменяем запятую в дробных числах (например "499,90" из русского Excel) на точку
     return Number(
         String(v ?? "")
             .replace(/\s+/g, "")
@@ -98,7 +95,6 @@ const validateRows = (rawRows: Record<string, unknown>[]) => {
     }
 
     rawRows.forEach((raw, index) => {
-        // Приводим все ключи объекта к нижнему регистру для надёжного поиска
         const row: Record<string, unknown> = {};
         for (const [k, v] of Object.entries(raw)) {
             row[k.trim().toLowerCase()] = v;

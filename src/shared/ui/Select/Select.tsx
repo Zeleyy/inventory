@@ -62,6 +62,7 @@ export const Select = ({
             <ul
                 role="listbox"
                 className={clsx(styles.options, { [styles["options--show"]]: isOpen })}
+                data-scrollbar
             >
                 {options.length === 0 && <li className={styles.noOptions}>Нет вариантов</li>}
 

@@ -1,5 +1,5 @@
 import styles from "./DocumentPage.module.scss";
-import { Link, useParams } from "react-router";
+import { Link, useLoaderData } from "react-router";
 import { Button, Flex, SpinnerLoader } from "@/shared/ui";
 import {
     useDocument,
@@ -10,6 +10,7 @@ import {
 } from "@/entities/document";
 import { confirm, useModalStore } from "@/shared/lib/stores";
 import { toast } from "sonner";
+import { exportObjectsToXlsx } from "@/shared/lib/utils";
 
 const DOC_TYPE_LABELS: Record<DocumentType, { label: string; prefix: string }> = {
     [DocumentType.Receipt]: { label: "Приходная накладная", prefix: "ПН" },
@@ -28,11 +29,10 @@ const DOC_STATUS_LABELS: Record<DocumentStatus, string> = {
 };
 
 export const DocumentPage = () => {
-    const { documentId } = useParams();
-    const numericId = Number(documentId);
+    const { documentId } = useLoaderData<{ documentId: number }>();
     const openModal = useModalStore((s) => s.openModal);
 
-    const { data: doc, isLoading } = useDocument(numericId);
+    const { data: doc, isLoading } = useDocument(documentId);
     const { mutateAsync: postDocument, isPending: isPosting } = usePostDocument();
     const { mutateAsync: removeItem } = useRemoveDocumentItem();
 
@@ -93,6 +93,47 @@ export const DocumentPage = () => {
         }
     };
 
+    const handleExport = async () => {
+        if (!doc) return;
+
+        try {
+            const exported = await exportObjectsToXlsx(
+                `${docNumber}_${new Date(doc.doc_date).toISOString().slice(0, 10)}.xlsx`,
+                doc.items,
+                [
+                    { header: "Артикул", type: String, value: (item) => item.sku, width: 16 },
+                    {
+                        header: "Наименование товара",
+                        type: String,
+                        value: (item) => item.product_name,
+                        width: 35,
+                    },
+                    {
+                        header: "Количество",
+                        type: Number,
+                        value: (item) => item.quantity,
+                        width: 14,
+                    },
+                    { header: "Ед. изм.", type: String, value: (item) => item.unit, width: 10 },
+                    { header: "Цена, ₽", type: Number, value: (item) => item.price, width: 14 },
+                    {
+                        header: "Скидка, ₽",
+                        type: Number,
+                        value: (item) => item.discount,
+                        width: 14,
+                    },
+                    { header: "Сумма, ₽", type: Number, value: (item) => item.total, width: 16 },
+                ],
+            );
+
+            if (exported) {
+                toast.success(`Документ ${docNumber} экспортирован в Excel`);
+            }
+        } catch (err) {
+            toast.error(err instanceof Error ? err.message : "Ошибка при экспорте документа");
+        }
+    };
+
     return (
         <Flex direction="column" gap="lg">
             <Flex justify="space-between" align="center" wrap="wrap" gap="md">
@@ -105,12 +146,30 @@ export const DocumentPage = () => {
                     </h1>
                 </Flex>
 
-                <Flex wrap="wrap" gap="sm">
-                    <Button variant="secondary">Экспорт</Button>
+                <Flex wrap="wrap" gap="xs">
+                    <Button
+                        variant="secondary"
+                        onClick={handleExport}
+                        disabled={doc.items.length === 0}
+                    >
+                        Экспорт в Excel
+                    </Button>
+
                     {isDraft && (
-                        <Button onClick={handlePost} disabled={isPosting || doc.items.length === 0}>
-                            {isPosting ? "Проведение..." : "Провести документ"}
-                        </Button>
+                        <>
+                            <Button
+                                variant="secondary"
+                                onClick={() => openModal("updateDocument", { documentId })}
+                            >
+                                Редактировать
+                            </Button>
+                            <Button
+                                onClick={handlePost}
+                                disabled={isPosting || doc.items.length === 0}
+                            >
+                                {isPosting ? "Проведение..." : "Провести документ"}
+                            </Button>
+                        </>
                     )}
                 </Flex>
             </Flex>

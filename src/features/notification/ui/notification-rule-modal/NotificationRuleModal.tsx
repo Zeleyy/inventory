@@ -47,6 +47,7 @@ export const NotificationRuleModal = ({
     const initialAmount = rule?.condition_json?.min_amount
         ? String(rule.condition_json.min_amount)
         : "100000";
+    const firstRecipientId = rule?.recipients[0]?.recipient_id;
 
     const [draft, setDraft] = useState({
         ruleName: rule?.rule_name ?? "",
@@ -54,9 +55,7 @@ export const NotificationRuleModal = ({
         scopeType: (rule?.scope_type ?? "all") as NotificationScopeType,
         scopeId: rule?.scope_id ? String(rule.scope_id) : "",
         channel: (rule?.channel ?? "internal") as NotificationChannel,
-        recipientId: rule?.recipients[0]?.recipient_id
-            ? String(rule.recipients[0].recipient_id)
-            : "",
+        recipientId: firstRecipientId !== undefined ? String(rule.recipients[0].recipient_id) : "",
         days: initialDays,
         minAmount: initialAmount,
     });
@@ -164,21 +163,23 @@ export const NotificationRuleModal = ({
 
                 {draft.eventType === "expiring_batch" && (
                     <InputLabel
-                        label="Предупреждать за (дней до истечения) *"
+                        label="Предупреждать за (дней до истечения)"
                         type="number"
                         min={1}
                         value={draft.days}
                         onChange={(e) => setDraft((p) => ({ ...p, days: e.target.value }))}
+                        required
                     />
                 )}
 
                 {draft.eventType === "large_document" && (
                     <InputLabel
-                        label="Пороговая сумма документа (₽) *"
+                        label="Пороговая сумма документа (₽)"
                         type="number"
                         min={1}
                         value={draft.minAmount}
                         onChange={(e) => setDraft((p) => ({ ...p, minAmount: e.target.value }))}
+                        required
                     />
                 )}
 

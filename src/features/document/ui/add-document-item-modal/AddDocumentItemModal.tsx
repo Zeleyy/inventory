@@ -125,7 +125,7 @@ export const AddDocumentItemModal = ({
                         required
                     />
                     <InputLabel
-                        label="Цена (₽) *"
+                        label="Цена (₽)"
                         type="number"
                         min={0}
                         step="any"

@@ -57,7 +57,7 @@ export const CreateCustomerModal = ({ onClose }: ModalComponentProps<"createCust
         >
             <Flex direction="column" gap="sm">
                 <InputLabel
-                    label="Название / ФИО *"
+                    label="Название / ФИО"
                     placeholder="ООО «Вектор»"
                     value={draft.customerName}
                     onChange={(e) => setDraft((p) => ({ ...p, customerName: e.target.value }))}

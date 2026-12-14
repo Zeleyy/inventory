@@ -18,7 +18,7 @@ export const useSaveNotificationRule = () => {
                 "SELECT user_id FROM users ORDER BY user_id ASC LIMIT 1",
             );
             const authorId = users[0]?.user_id;
-            if (!authorId) {
+            if (authorId === undefined) {
                 throw new Error("В системе нет пользователей для поля created_by");
             }
 

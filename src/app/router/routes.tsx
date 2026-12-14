@@ -37,7 +37,6 @@ export const routes: RouteObject[] = [
 
             { path: "users", ...page(() => import("@/pages/admin/users"), "UsersPage") },
 
-            // Модуль резервного копирования и восстановления БД (ПЗ №6)
             { path: "backups", ...page(() => import("@/pages/admin/backups"), "BackupsPage") },
 
             {
@@ -89,6 +88,15 @@ export const routes: RouteObject[] = [
             {
                 path: "document/:documentId",
                 ...page(() => import("@/pages/document"), "DocumentPage"),
+                loader: ({ params }) => {
+                    const documentId = Number(params.documentId);
+
+                    if (!Number.isInteger(documentId) || documentId <= 0) {
+                        throw new Response("Некорректный ID документа", { status: 400 });
+                    }
+
+                    return { documentId };
+                },
             },
 
             {

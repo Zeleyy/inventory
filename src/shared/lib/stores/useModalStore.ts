@@ -18,6 +18,7 @@ interface ModalPropsMap {
     updateUser: { userId: number };
     logDetails: { logId: number };
     createDocument: {};
+    updateDocument: { documentId: number };
     addDocumentItem: { documentId: number; docType: DocumentType };
     notificationRule: { rule?: NotificationRule };
 }

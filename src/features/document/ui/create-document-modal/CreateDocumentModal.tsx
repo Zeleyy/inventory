@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { ModalComponentProps } from "@/shared/lib/stores";
-import { Button, Flex, Input, InputLabel, Modal, Select } from "@/shared/ui";
+import { Button, Flex, InputLabel, Modal, Select } from "@/shared/ui";
 import { useCreateDocument, DocumentType, DocumentStatus } from "@/entities/document";
 import { useWarehouses } from "@/entities/warehouse";
 import { useSuppliers } from "@/entities/supplier";
@@ -240,8 +240,8 @@ export const CreateDocumentModal = ({ onClose }: ModalComponentProps<"createDocu
                     </Flex>
                 </Flex>
 
-                <Flex gap="sm" wrap="wrap">
-                    <Flex direction="column" gap="xs" style={{ flex: 1, minWidth: 160 }}>
+                <Flex gap="sm" align="flex-end">
+                    <Flex direction="column" gap="xs" style={{ flex: 1 }}>
                         <label style={{ fontSize: "0.875rem" }}>Ответственный</label>
                         <Select
                             value={draft.managerId}
@@ -284,7 +284,7 @@ export const CreateDocumentModal = ({ onClose }: ModalComponentProps<"createDocu
                     </Flex>
 
                     {items.map((row) => (
-                        <Flex key={row.key} gap="xs" align="center">
+                        <Flex key={row.key} gap="xs" align="flex-end">
                             <Select
                                 value={row.productId}
                                 onChange={(val) => handleItemProductChange(row.key, String(val))}
@@ -296,7 +296,8 @@ export const CreateDocumentModal = ({ onClose }: ModalComponentProps<"createDocu
                                     })),
                                 ]}
                             />
-                            <Input
+                            <InputLabel
+                                label="Кол-во"
                                 type="number"
                                 min={0.01}
                                 step="any"
@@ -307,7 +308,8 @@ export const CreateDocumentModal = ({ onClose }: ModalComponentProps<"createDocu
                                     updateItemField(row.key, "quantity", e.target.value)
                                 }
                             />
-                            <Input
+                            <InputLabel
+                                label="Цена"
                                 type="number"
                                 min={0}
                                 step="any"
@@ -316,7 +318,8 @@ export const CreateDocumentModal = ({ onClose }: ModalComponentProps<"createDocu
                                 value={row.price}
                                 onChange={(e) => updateItemField(row.key, "price", e.target.value)}
                             />
-                            <Input
+                            <InputLabel
+                                label="Скидка"
                                 type="number"
                                 min={0}
                                 step="any"
