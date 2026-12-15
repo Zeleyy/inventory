@@ -91,7 +91,11 @@ export const ProductsPage = () => {
                     <Button variant="secondary" onClick={() => importProducts()}>
                         Импорт (CSV / JSON)
                     </Button>
-                    <Button variant="secondary" onClick={handleExport} disabled={isExporting}>
+                    <Button
+                        variant="secondary"
+                        onClick={() => void handleExport()}
+                        disabled={isExporting}
+                    >
                         {isExporting ? "Экспорт..." : "Экспорт прайс-листа"}
                     </Button>
                     <Button onClick={() => openModal("createProduct", {})}>+ Добавить товар</Button>
@@ -170,7 +174,7 @@ export const ProductsPage = () => {
                                         </Button>
                                         <Button
                                             variant="secondary"
-                                            onClick={() => deleteHandle(item)}
+                                            onClick={() => void deleteHandle(item)}
                                         >
                                             Удалить
                                         </Button>

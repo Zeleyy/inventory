@@ -71,16 +71,18 @@ export const useUpdateUser = () => {
             }
 
             await db.execute("DELETE FROM user_roles WHERE user_id = $1", [userId]);
-            for (const roleId of update.role_ids) {
-                await db.execute("INSERT INTO user_roles (user_id, role_id) VALUES ($1, $2)", [
-                    userId,
-                    roleId,
-                ]);
-            }
+            await Promise.all(
+                update.role_ids.map((roleId) =>
+                    db.execute("INSERT INTO user_roles (user_id, role_id) VALUES ($1, $2)", [
+                        userId,
+                        roleId,
+                    ]),
+                ),
+            );
         },
-        onSuccess: (_, { userId }) => {
-            queryClient.invalidateQueries({ queryKey: userKeys.lists() });
-            queryClient.invalidateQueries({ queryKey: userKeys.detail(userId) });
+        onSuccess: async (_, { userId }) => {
+            await queryClient.invalidateQueries({ queryKey: userKeys.lists() });
+            await queryClient.invalidateQueries({ queryKey: userKeys.detail(userId) });
         },
     });
 };

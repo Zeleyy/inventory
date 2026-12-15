@@ -30,7 +30,7 @@ export const CategoriesPage = () => {
                 variant: "danger",
             });
             if (!ok) return;
-            await deleteCateogry(category.category_id);
+            deleteCateogry(category.category_id);
         },
         [deleteCateogry],
     );
@@ -79,13 +79,13 @@ export const CategoriesPage = () => {
                                     <Flex gap="xs">
                                         <Button
                                             variant="secondary"
-                                            onClick={() => updateHandle(category.category_id)}
+                                            onClick={() => void updateHandle(category.category_id)}
                                         >
                                             Изменить
                                         </Button>
                                         <Button
                                             variant="secondary"
-                                            onClick={() => deleteHandle(category)}
+                                            onClick={() => void deleteHandle(category)}
                                         >
                                             Удалить
                                         </Button>

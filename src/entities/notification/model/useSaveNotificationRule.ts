@@ -94,19 +94,21 @@ export const useSaveNotificationRule = () => {
             if (targetRuleId) {
                 const recipients =
                     data.recipient_user_ids.length > 0 ? data.recipient_user_ids : [authorId];
-                for (const uid of recipients) {
-                    await db.execute(
-                        `
-                            INSERT INTO notification_rule_recipients (rule_id, recipient_type, recipient_id)
-                            VALUES ($1, 'user', $2)
-                        `,
-                        [targetRuleId, uid],
-                    );
-                }
+                await Promise.all(
+                    recipients.map((uid) =>
+                        db.execute(
+                            `
+                                    INSERT INTO notification_rule_recipients (rule_id, recipient_type, recipient_id)
+                                    VALUES ($1, 'user', $2)
+                                `,
+                            [targetRuleId, uid],
+                        ),
+                    ),
+                );
             }
         },
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: notificationKeys.rules() });
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({ queryKey: notificationKeys.rules() });
         },
     });
 };

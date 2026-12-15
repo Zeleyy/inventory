@@ -3,6 +3,8 @@ import type { ReactElement, ReactNode } from "react";
 import { Menu } from "@base-ui/react/menu";
 import clsx from "clsx";
 
+const EMPTY_ITEMS: DropdownProps["items"] = [];
+
 export interface DropdownItem {
     id?: string | number;
     label: ReactNode;
@@ -17,7 +19,7 @@ export interface DropdownProps {
     children?: ReactNode;
 }
 
-export const Dropdown = ({ trigger, items = [], children }: DropdownProps) => {
+export const Dropdown = ({ trigger, items = EMPTY_ITEMS, children }: DropdownProps) => {
     return (
         <Menu.Root>
             <Menu.Trigger render={trigger} />

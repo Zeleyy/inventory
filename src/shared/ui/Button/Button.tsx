@@ -40,7 +40,7 @@ const ButtonInner = <T extends ElementType = "button">(
         children,
         variant = "primary",
         size = "medium",
-        colorScheme = {},
+        colorScheme,
         className = "",
         fullWidth = false,
         disabled = false,

@@ -36,7 +36,7 @@ export const LoginPage = () => {
             title={"Вход"}
             actions={<Button>Войти</Button>}
             error={error}
-            onSubmit={handleSubmit}
+            onSubmit={() => void handleSubmit()}
         >
             <InputLabel
                 label={"Логин"}

@@ -1,7 +1,6 @@
 import { tauriStorage } from "@/shared/lib/storage";
 import { create } from "zustand";
-import { createJSONStorage } from "zustand/middleware";
-import { persist } from "zustand/middleware";
+import { createJSONStorage, persist } from "zustand/middleware";
 import { Schedule } from "./types";
 
 interface BackupSettingsState {

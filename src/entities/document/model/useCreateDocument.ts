@@ -113,8 +113,8 @@ export const useCreateDocument = () => {
 
             return documentId;
         },
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: documentKeys.lists() });
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({ queryKey: documentKeys.lists() });
         },
     });
 };

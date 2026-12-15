@@ -149,7 +149,7 @@ export const DocumentPage = () => {
                 <Flex wrap="wrap" gap="xs">
                     <Button
                         variant="secondary"
-                        onClick={handleExport}
+                        onClick={() => void handleExport()}
                         disabled={doc.items.length === 0}
                     >
                         Экспорт в Excel
@@ -164,7 +164,7 @@ export const DocumentPage = () => {
                                 Редактировать
                             </Button>
                             <Button
-                                onClick={handlePost}
+                                onClick={() => void handlePost()}
                                 disabled={isPosting || doc.items.length === 0}
                             >
                                 {isPosting ? "Проведение..." : "Провести документ"}
@@ -275,7 +275,7 @@ export const DocumentPage = () => {
                                             <Button
                                                 variant="secondary"
                                                 onClick={() =>
-                                                    handleRemoveItem(
+                                                    void handleRemoveItem(
                                                         item.document_item_id,
                                                         item.product_name,
                                                     )

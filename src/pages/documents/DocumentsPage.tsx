@@ -175,7 +175,7 @@ export const DocumentsPage = () => {
                                         <td>
                                             <Button
                                                 variant="secondary"
-                                                onClick={() => handleDelete(doc)}
+                                                onClick={() => void handleDelete(doc)}
                                             >
                                                 Удалить
                                             </Button>

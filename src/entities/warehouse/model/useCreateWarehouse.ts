@@ -15,8 +15,8 @@ export const useCreateWarehouse = () => {
                 [data.warehouse_name, data.address, data.area_m2, data.storage_cost_per_m2],
             );
         },
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: warehouseKeys.list() });
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({ queryKey: warehouseKeys.list() });
         },
     });
 };

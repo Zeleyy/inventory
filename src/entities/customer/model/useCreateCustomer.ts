@@ -26,8 +26,8 @@ export const useCreateCustomer = () => {
                 [data.customer_name.trim(), data.contact_person, data.phone, data.email],
             );
         },
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: customerKeys.lists() });
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({ queryKey: customerKeys.lists() });
         },
     });
 };

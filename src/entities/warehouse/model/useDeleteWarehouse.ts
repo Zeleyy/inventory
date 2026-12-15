@@ -8,8 +8,8 @@ export const useDeleteWarehouse = () => {
             const db = await getDb();
             await db.execute("DELETE FROM warehouses WHERE warehouse_id = $1", [warehouseId]);
         },
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: warehouseKeys.list() });
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({ queryKey: warehouseKeys.list() });
         },
     });
 };

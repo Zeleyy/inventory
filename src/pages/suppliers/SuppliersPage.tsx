@@ -96,7 +96,7 @@ export const SuppliersPage = () => {
                                         </Button>
                                         <Button
                                             variant="secondary"
-                                            onClick={() => deleteHandle(supplier)}
+                                            onClick={() => void deleteHandle(supplier)}
                                         >
                                             Удалить
                                         </Button>

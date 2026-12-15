@@ -43,16 +43,18 @@ export const useCreateUser = () => {
 
             const newUserId = res.lastInsertId;
             if (newUserId && data.role_ids.length > 0) {
-                for (const roleId of data.role_ids) {
-                    await db.execute("INSERT INTO user_roles (user_id, role_id) VALUES ($1, $2)", [
-                        newUserId,
-                        roleId,
-                    ]);
-                }
+                await Promise.all(
+                    data.role_ids.map((roleId) =>
+                        db.execute("INSERT INTO user_roles (user_id, role_id) VALUES ($1, $2)", [
+                            newUserId,
+                            roleId,
+                        ]),
+                    ),
+                );
             }
         },
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: userKeys.lists() });
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({ queryKey: userKeys.lists() });
         },
     });
 };

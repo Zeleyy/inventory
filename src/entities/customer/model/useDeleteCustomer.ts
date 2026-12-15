@@ -15,8 +15,8 @@ export const useDeleteCustomer = () => {
                 throw err;
             }
         },
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: customerKeys.lists() });
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({ queryKey: customerKeys.lists() });
         },
     });
 };

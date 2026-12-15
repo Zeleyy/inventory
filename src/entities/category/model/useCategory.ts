@@ -9,7 +9,7 @@ export const useCategory = (categoryId: number | null) => {
         queryFn: async () => {
             const db = await getDb();
 
-            const rows = await db.select<Category | null>(
+            const rows = await db.select<Category[]>(
                 `
                     SELECT
                         category_id

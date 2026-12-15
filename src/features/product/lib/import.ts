@@ -77,11 +77,10 @@ const isBlank = (v: unknown): boolean =>
 
 const parseNumber = (v: unknown): number => {
     if (typeof v === "number") return v;
-    return Number(
-        String(v ?? "")
-            .replace(/\s+/g, "")
-            .replace(",", "."),
-    );
+    if (typeof v === "string") {
+        return Number(v.replace(/\s+/g, "").replace(",", "."));
+    }
+    return NaN;
 };
 
 const validateRows = (rawRows: Record<string, unknown>[]) => {

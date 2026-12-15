@@ -28,7 +28,7 @@ const formatConditionLabel = (rule: NotificationRule): string => {
         case "low_stock":
             return "Остаток < Минимальный запас";
         case "expiring_batch":
-            return `Срок годности <= ${cond.days ?? 7} дн.`;
+            return `Срок годности <= ${typeof cond.days === "number" ? cond.days : 7} дн.`;
         case "overdue_document":
             return "Просрочен срок оплаты / статус";
         case "large_document":
@@ -100,7 +100,11 @@ export const NotificationsPage = () => {
                             Прочитать все
                         </Button>
                     )}
-                    <Button variant="secondary" onClick={handleCheckRules} disabled={isChecking}>
+                    <Button
+                        variant="secondary"
+                        onClick={() => void handleCheckRules()}
+                        disabled={isChecking}
+                    >
                         {isChecking ? "Проверка..." : "Проверить правила"}
                     </Button>
                     <Button onClick={() => openModal("notificationRule", {})}>
@@ -250,7 +254,7 @@ export const NotificationsPage = () => {
                                                 <Button
                                                     variant="secondary"
                                                     size="small"
-                                                    onClick={() => handleDeleteRule(rule)}
+                                                    onClick={() => void handleDeleteRule(rule)}
                                                 >
                                                     Удалить
                                                 </Button>

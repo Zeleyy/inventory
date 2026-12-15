@@ -11,8 +11,8 @@ export const useToggleNotificationRule = () => {
                 ruleId,
             ]);
         },
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: notificationKeys.rules() });
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({ queryKey: notificationKeys.rules() });
         },
     });
 };

@@ -42,9 +42,9 @@ export const useUpdateCustomer = () => {
                 ],
             );
         },
-        onSuccess: (_, { customerId }) => {
-            queryClient.invalidateQueries({ queryKey: customerKeys.lists() });
-            queryClient.invalidateQueries({ queryKey: customerKeys.detail(customerId) });
+        onSuccess: async (_, { customerId }) => {
+            await queryClient.invalidateQueries({ queryKey: customerKeys.lists() });
+            await queryClient.invalidateQueries({ queryKey: customerKeys.detail(customerId) });
         },
     });
 };

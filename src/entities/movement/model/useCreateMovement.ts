@@ -144,10 +144,12 @@ export const useCreateMovement = () => {
                 ],
             );
         },
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: movementsKeys.all });
-            queryClient.invalidateQueries({ queryKey: stockKeys.all });
-            queryClient.invalidateQueries({ queryKey: productKeys.all });
+        onSuccess: async () => {
+            await Promise.all([
+                queryClient.invalidateQueries({ queryKey: movementsKeys.all }),
+                queryClient.invalidateQueries({ queryKey: stockKeys.all }),
+                queryClient.invalidateQueries({ queryKey: productKeys.all }),
+            ]);
         },
     });
 };

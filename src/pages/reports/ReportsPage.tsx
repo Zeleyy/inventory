@@ -180,7 +180,8 @@ export const ReportsPage = () => {
                 toast.success("Отчёт успешно экспортирован в Excel");
             }
         } catch (err) {
-            toast.error(err instanceof Error ? err.message : `Ошибка при экспорте в Excel: ${err}`);
+            const message = err instanceof Error ? err.message : String(err);
+            toast.error(`Ошибка при экспорте в Excel: ${message}`);
         }
     };
 
@@ -189,7 +190,7 @@ export const ReportsPage = () => {
             <Flex justify="space-between" align="center" wrap="wrap" gap="md">
                 <h1>Аналитические отчёты</h1>
                 <Flex wrap="wrap" gap="sm">
-                    <Button variant="secondary" onClick={() => handleExportExcel()}>
+                    <Button variant="secondary" onClick={() => void handleExportExcel()}>
                         Экспорт в Excel (.xlsx)
                     </Button>
                 </Flex>

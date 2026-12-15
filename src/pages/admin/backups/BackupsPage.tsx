@@ -125,7 +125,7 @@ export const BackupsPage = () => {
                             title="Максимум хранимых копий"
                         />
 
-                        <Button variant="secondary" onClick={handlePickDir}>
+                        <Button variant="secondary" onClick={() => void handlePickDir()}>
                             Папка...
                         </Button>
 
@@ -164,7 +164,7 @@ export const BackupsPage = () => {
                                     <td>
                                         <Button
                                             variant="secondary"
-                                            onClick={() => handleRestore(backup.filePath)}
+                                            onClick={() => void handleRestore(backup.filePath)}
                                             disabled={restorePending}
                                         >
                                             {restorePending ? "Восстановление..." : "Восстановить"}

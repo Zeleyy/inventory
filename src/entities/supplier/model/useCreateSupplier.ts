@@ -15,8 +15,8 @@ export const useCreateSupplier = () => {
                 [data.company_name, data.contact_person, data.phone, data.email],
             );
         },
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: supplierKeys.list() });
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({ queryKey: supplierKeys.list() });
         },
     });
 };

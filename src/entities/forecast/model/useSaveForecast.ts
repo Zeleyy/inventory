@@ -64,8 +64,8 @@ export const useSaveForecast = () => {
 
             return res.lastInsertId;
         },
-        onSuccess: (_, variables) => {
-            queryClient.invalidateQueries({
+        onSuccess: async (_, variables) => {
+            await queryClient.invalidateQueries({
                 queryKey: forecastKeys.byProduct(variables.product_id),
             });
         },

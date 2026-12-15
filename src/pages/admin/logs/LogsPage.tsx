@@ -54,7 +54,7 @@ export const LogsPage = () => {
                 <Flex gap="sm">
                     <Button
                         variant="secondary"
-                        onClick={handleExport}
+                        onClick={() => void handleExport()}
                         disabled={isExporting || logs.length === 0}
                     >
                         {isExporting ? "Экспорт..." : "Экспорт (JSON / CSV)"}

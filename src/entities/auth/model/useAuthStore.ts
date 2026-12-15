@@ -29,16 +29,16 @@ export const useAuthStore = create<AuthState>()((set) => ({
         try {
             const db = await Database.load("sqlite:app.db");
 
-            const userRows = (await db.select(
+            const userRows = await db.select<UserWithHash[]>(
                 "SELECT user_id, login, password_hash, full_name, email, telegram_id, is_blocked, created_at FROM users WHERE login = $1",
                 [login],
-            )) as UserWithHash[];
+            );
 
             if (userRows.length === 0) {
                 throw new Error("Неверный логин или пароль");
             }
 
-            const user = userRows[0]!;
+            const user = userRows[0];
 
             const isValid = await invoke<boolean>("verify_password", {
                 password: password,
@@ -53,10 +53,10 @@ export const useAuthStore = create<AuthState>()((set) => ({
                 throw new Error("Аккаунт заблокирован");
             }
 
-            const rolesRows = (await db.select(
+            const rolesRows = await db.select<RoleRow[]>(
                 "SELECT role_id FROM user_roles WHERE user_id = $1",
                 [user.user_id],
-            )) as RoleRow[];
+            );
 
             set({
                 user: {

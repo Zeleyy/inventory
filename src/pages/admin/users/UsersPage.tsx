@@ -126,7 +126,7 @@ export const UsersPage = () => {
                                         </Button>
                                         <Button
                                             variant="secondary"
-                                            onClick={() => deleteHandle(user)}
+                                            onClick={() => void deleteHandle(user)}
                                         >
                                             Удалить
                                         </Button>

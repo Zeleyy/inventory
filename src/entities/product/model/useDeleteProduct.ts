@@ -36,6 +36,7 @@ export const useDeleteProduct = () => {
                 if (String(err).includes("FOREIGN KEY constraint failed")) {
                     throw new Error(
                         "Невозможно удалить товар: он используется в документах или остатках",
+                        { cause: err },
                     );
                 }
                 throw err;
@@ -48,8 +49,8 @@ export const useDeleteProduct = () => {
                 null,
             );
         },
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: productKeys.lists() });
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({ queryKey: productKeys.lists() });
         },
     });
 };

@@ -12,13 +12,14 @@ export const useDeleteUser = () => {
                 if (String(err).includes("FOREIGN KEY constraint failed")) {
                     throw new Error(
                         "Невозможно удалить пользователя: он указан автором документов или правил",
+                        { cause: err },
                     );
                 }
                 throw err;
             }
         },
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: userKeys.lists() });
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({ queryKey: userKeys.lists() });
         },
     });
 };

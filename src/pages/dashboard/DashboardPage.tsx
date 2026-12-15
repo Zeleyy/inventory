@@ -28,7 +28,11 @@ export const DashboardPage = () => {
                             { value: "year", label: "За год" },
                         ]}
                     />
-                    <Button variant="secondary" onClick={() => refetch()} disabled={isFetching}>
+                    <Button
+                        variant="secondary"
+                        onClick={() => void refetch()}
+                        disabled={isFetching}
+                    >
                         {isFetching ? "Обновление..." : "Обновить"}
                     </Button>
                 </Flex>

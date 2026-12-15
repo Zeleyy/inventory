@@ -88,7 +88,7 @@ export const WarehousesPage = () => {
                                         </Button>
                                         <Button
                                             variant="secondary"
-                                            onClick={() => deleteHandle(warehouse)}
+                                            onClick={() => void deleteHandle(warehouse)}
                                         >
                                             Удалить
                                         </Button>

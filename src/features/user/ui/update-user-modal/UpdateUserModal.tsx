@@ -100,7 +100,10 @@ export const UpdateUserModal = ({ userId, onClose }: ModalComponentProps<"update
                     <Button variant="secondary" onClick={onClose}>
                         Отменить
                     </Button>
-                    <Button onClick={handleUpdate} disabled={isPending || isLoading || !user}>
+                    <Button
+                        onClick={() => void handleUpdate()}
+                        disabled={isPending || isLoading || !user}
+                    >
                         Сохранить
                     </Button>
                 </Flex>

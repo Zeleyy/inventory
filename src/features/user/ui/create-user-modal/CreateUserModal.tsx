@@ -74,7 +74,7 @@ export const CreateUserModal = ({ onClose }: ModalComponentProps<"createUser">) 
                     <Button variant="secondary" onClick={onClose}>
                         Отменить
                     </Button>
-                    <Button onClick={handleCreate} disabled={isPending}>
+                    <Button onClick={() => void handleCreate()} disabled={isPending}>
                         Сохранить
                     </Button>
                 </Flex>

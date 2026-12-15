@@ -10,8 +10,8 @@ export const useMarkAllNotificationsRead = () => {
                 Date.now(),
             ]);
         },
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: notificationKeys.list() });
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({ queryKey: notificationKeys.list() });
         },
     });
 };

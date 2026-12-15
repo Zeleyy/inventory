@@ -8,8 +8,8 @@ export const useDeleteSupplier = () => {
             const db = await getDb();
             await db.execute("DELETE FROM suppliers WHERE supplier_id = $1", [supplierId]);
         },
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: supplierKeys.list() });
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({ queryKey: supplierKeys.list() });
         },
     });
 };

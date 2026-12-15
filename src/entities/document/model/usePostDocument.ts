@@ -4,6 +4,7 @@ import type { DocumentDetail, DocumentItemDetail } from "./types";
 import { documentKeys } from "../api";
 import { stockKeys } from "@/entities/stock";
 import { productKeys } from "@/entities/product";
+import { movementsKeys } from "@/entities/movement";
 
 export const usePostDocument = () => {
     return useMutation({
@@ -139,12 +140,14 @@ export const usePostDocument = () => {
                 ],
             );
         },
-        onSuccess: (_, documentId) => {
-            queryClient.invalidateQueries({ queryKey: documentKeys.detail(documentId) });
-            queryClient.invalidateQueries({ queryKey: documentKeys.lists() });
-            queryClient.invalidateQueries({ queryKey: ["movements"] });
-            queryClient.invalidateQueries({ queryKey: stockKeys.all });
-            queryClient.invalidateQueries({ queryKey: productKeys.all });
+        onSuccess: async (_, documentId) => {
+            await Promise.all([
+                queryClient.invalidateQueries({ queryKey: documentKeys.detail(documentId) }),
+                queryClient.invalidateQueries({ queryKey: documentKeys.lists() }),
+                queryClient.invalidateQueries({ queryKey: movementsKeys.all }),
+                queryClient.invalidateQueries({ queryKey: stockKeys.all }),
+                queryClient.invalidateQueries({ queryKey: productKeys.all }),
+            ]);
         },
     });
 };

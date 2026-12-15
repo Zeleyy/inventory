@@ -166,7 +166,7 @@ export const ProcurementPage = () => {
             });
 
             toast.success("Заказ поставщику сформирован");
-            navigate(`/document/${docId}`);
+            await navigate(`/document/${docId}`);
         } catch (err) {
             toast.error(err instanceof Error ? err.message : "Ошибка создания заказа");
         }
@@ -339,12 +339,16 @@ export const ProcurementPage = () => {
                     <Button variant="secondary" onClick={handleOpenAdjust}>
                         Скорректировать прогноз
                     </Button>
-                    <Button variant="secondary" onClick={handleSaveForecast} disabled={isSaving}>
+                    <Button
+                        variant="secondary"
+                        onClick={() => void handleSaveForecast()}
+                        disabled={isSaving}
+                    >
                         Сохранить расчёт
                     </Button>
                     <Button
                         disabled={recommendedQty <= 0 || isCreatingOrder || isSaving}
-                        onClick={handleCreateOrder}
+                        onClick={() => void handleCreateOrder()}
                     >
                         Создать заказ поставщику
                     </Button>

@@ -131,10 +131,10 @@ export const useRunNotificationRulesCheck = () => {
                                 COALESCE(SUM(st.quantity), 0) AS qty
                             FROM products p
                             LEFT JOIN stocks st ON st.product_id = p.product_id
-                                ${rule.scope_type === "warehouse" && rule.scope_id ? `AND st.warehouse_id = ${Number(rule.scope_id)}` : ""}
+                                ${rule.scope_type === "warehouse" && rule.scope_id ? `AND st.warehouse_id = ${rule.scope_id}` : ""}
                             WHERE 1=1
-                                ${rule.scope_type === "category" && rule.scope_id ? `AND p.category_id = ${Number(rule.scope_id)}` : ""}
-                                ${rule.scope_type === "product" && rule.scope_id ? `AND p.product_id = ${Number(rule.scope_id)}` : ""}
+                                ${rule.scope_type === "category" && rule.scope_id ? `AND p.category_id = ${rule.scope_id}` : ""}
+                                ${rule.scope_type === "product" && rule.scope_id ? `AND p.product_id = ${rule.scope_id}` : ""}
                             GROUP BY p.product_id
                             HAVING qty < p.min_stock
                         `,
@@ -173,8 +173,8 @@ export const useRunNotificationRulesCheck = () => {
                             WHERE b.quantity > 0
                               AND b.expiry_date IS NOT NULL
                               AND b.expiry_date <= $1
-                              ${rule.scope_type === "warehouse" && rule.scope_id ? `AND b.warehouse_id = ${Number(rule.scope_id)}` : ""}
-                              ${rule.scope_type === "product" && rule.scope_id ? `AND b.product_id = ${Number(rule.scope_id)}` : ""}
+                              ${rule.scope_type === "warehouse" && rule.scope_id ? `AND b.warehouse_id = ${rule.scope_id}` : ""}
+                              ${rule.scope_type === "product" && rule.scope_id ? `AND b.product_id = ${rule.scope_id}` : ""}
                         `,
                         [deadlineMs],
                     );
@@ -250,8 +250,8 @@ export const useRunNotificationRulesCheck = () => {
 
             return createdCount;
         },
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: notificationKeys.list() });
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({ queryKey: notificationKeys.list() });
         },
     });
 };

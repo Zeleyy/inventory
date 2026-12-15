@@ -120,7 +120,7 @@ export const CreateMovementModal = ({ onClose }: ModalComponentProps<"createMove
             <Flex direction="column" gap="sm">
                 <Flex direction="column" gap="xs">
                     <label style={{ fontSize: "0.875rem" }}>Тип операции *</label>
-                    <Select
+                    <Select<MovementType>
                         value={draft.operationType}
                         onChange={(val) => setDraft((p) => ({ ...p, operationType: val }))}
                         options={OPERATION_OPTIONS}

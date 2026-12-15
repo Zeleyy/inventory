@@ -31,9 +31,9 @@ export const useUpdateSupplier = () => {
                 ],
             );
         },
-        onSuccess: (_, { supplierId }) => {
-            queryClient.invalidateQueries({ queryKey: supplierKeys.list() });
-            queryClient.invalidateQueries({ queryKey: supplierKeys.detail(supplierId) });
+        onSuccess: async (_, { supplierId }) => {
+            await queryClient.invalidateQueries({ queryKey: supplierKeys.list() });
+            await queryClient.invalidateQueries({ queryKey: supplierKeys.detail(supplierId) });
         },
     });
 };

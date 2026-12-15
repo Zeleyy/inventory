@@ -12,8 +12,8 @@ export const useMarkNotificationRead = () => {
                 notificationId,
             ]);
         },
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: notificationKeys.list() });
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({ queryKey: notificationKeys.list() });
         },
     });
 };

@@ -8,8 +8,8 @@ export const useDeleteNotificationRule = () => {
             const db = await getDb();
             await db.execute("DELETE FROM notification_rules WHERE rule_id = $1", [ruleId]);
         },
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: notificationKeys.rules() });
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({ queryKey: notificationKeys.rules() });
         },
     });
 };

@@ -31,9 +31,9 @@ export const useUpdateWarehouse = () => {
                 ],
             );
         },
-        onSuccess: (_, { warehouseId }) => {
-            queryClient.invalidateQueries({ queryKey: warehouseKeys.list() });
-            queryClient.invalidateQueries({ queryKey: warehouseKeys.detail(warehouseId) });
+        onSuccess: async (_, { warehouseId }) => {
+            await queryClient.invalidateQueries({ queryKey: warehouseKeys.list() });
+            await queryClient.invalidateQueries({ queryKey: warehouseKeys.detail(warehouseId) });
         },
     });
 };

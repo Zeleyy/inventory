@@ -17,9 +17,9 @@ export const useRemoveDocumentItem = () => {
             ]);
             await recalculateDocumentTotal(db, documentId);
         },
-        onSuccess: (_, { documentId }) => {
-            queryClient.invalidateQueries({ queryKey: documentKeys.detail(documentId) });
-            queryClient.invalidateQueries({ queryKey: documentKeys.lists() });
+        onSuccess: async (_, { documentId }) => {
+            await queryClient.invalidateQueries({ queryKey: documentKeys.detail(documentId) });
+            await queryClient.invalidateQueries({ queryKey: documentKeys.lists() });
         },
     });
 };

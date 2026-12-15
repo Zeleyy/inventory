@@ -47,8 +47,8 @@ export const useCreateProduct = () => {
             const insertedId = result.lastInsertId ?? 0;
             await writeProductAudit("create", insertedId, null, { ...data });
         },
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: productKeys.lists() });
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({ queryKey: productKeys.lists() });
         },
     });
 };

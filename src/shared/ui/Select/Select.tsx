@@ -3,16 +3,16 @@ import { useRef, useState } from "react";
 import clsx from "clsx";
 import { useClickOutside } from "./useClickOutside";
 
-export interface Option {
-    value: string | number;
+export interface Option<T extends string | number = string | number> {
+    value: T;
     label: string;
     disabled?: boolean;
 }
 
-export interface SelectProps {
-    options: Option[];
-    value?: Option["value"] | Option["value"][];
-    onChange?: (value: any) => void;
+export interface SelectProps<T extends string | number = string | number> {
+    options: Option<T>[];
+    value?: T;
+    onChange?: (value: T) => void;
     placeholder?: string;
     isMulti?: boolean;
     disabled?: boolean;
@@ -23,14 +23,14 @@ export interface SelectProps {
     error?: boolean;
 }
 
-export const Select = ({
+export const Select = <T extends string | number = string | number>({
     options,
     value,
     onChange,
     placeholder = "Выберите...",
     disabled = false,
     error = false,
-}: SelectProps) => {
+}: SelectProps<T>) => {
     const [isOpen, setIsOpen] = useState(false);
     const ref = useRef<HTMLDivElement>(null);
 
@@ -38,7 +38,7 @@ export const Select = ({
 
     const selected = options.find((o) => o.value === value);
 
-    const handleSelect = (option: Option) => {
+    const handleSelect = (option: Option<T>) => {
         if (option.disabled) return;
         if (option.value !== value) {
             onChange?.(option.value);

@@ -67,9 +67,9 @@ export const useUpdateProduct = () => {
                 user.user_id,
             );
         },
-        onSuccess: (_, { productId }) => {
-            queryClient.invalidateQueries({ queryKey: productKeys.lists() });
-            queryClient.invalidateQueries({ queryKey: productKeys.detail(productId) });
+        onSuccess: async (_, { productId }) => {
+            await queryClient.invalidateQueries({ queryKey: productKeys.lists() });
+            await queryClient.invalidateQueries({ queryKey: productKeys.detail(productId) });
         },
     });
 };
