@@ -196,7 +196,7 @@ export const ReportsPage = () => {
                 </Flex>
             </Flex>
 
-            <Flex direction="column" gap="md" className={styles.card}>
+            <Flex direction="column" gap="md" className="card">
                 <Flex align="center" wrap="wrap" gap="md">
                     <Select
                         value={reportType}
@@ -213,7 +213,7 @@ export const ReportsPage = () => {
 
                     <Select
                         value={warehouse}
-                        onChange={(val) => setWarehouse(String(val))}
+                        onChange={(val) => setWarehouse(val)}
                         options={[
                             { value: "all", label: "Все склады" },
                             ...warehouses.map((w) => ({
@@ -225,7 +225,7 @@ export const ReportsPage = () => {
 
                     <Select
                         value={category}
-                        onChange={(val) => setCategory(String(val))}
+                        onChange={(val) => setCategory(val)}
                         options={[
                             { value: "all", label: "Все категории" },
                             ...categories.map((c) => ({
@@ -240,14 +240,14 @@ export const ReportsPage = () => {
             </Flex>
 
             {reportType === "salesByCategory" && (salesQuery.data?.length ?? 0) > 0 && (
-                <Flex direction="column" gap="md" className={styles.card}>
+                <Flex direction="column" gap="md" className="card">
                     <h3>Доля категорий в выручке</h3>
                     <Flex direction="column" gap="sm">
                         {salesQuery.data!.map((row) => (
                             <Flex key={row.category} direction="column" gap="xs">
                                 <Flex justify="space-between">
                                     <span>{row.category}</span>
-                                    <span className={styles.muted}>
+                                    <span className="muted">
                                         {row.share}% ({row.revenue.toLocaleString()} ₽)
                                     </span>
                                 </Flex>
@@ -258,7 +258,7 @@ export const ReportsPage = () => {
                 </Flex>
             )}
 
-            <Flex direction="column" gap="md" className={styles.card}>
+            <Flex direction="column" gap="md" className="card">
                 <h3>Результаты отчёта</h3>
 
                 {isLoading ? (
@@ -266,7 +266,7 @@ export const ReportsPage = () => {
                 ) : (
                     <>
                         {reportType === "stocks" && (
-                            <table className={styles.table}>
+                            <table className="table">
                                 <thead>
                                     <tr>
                                         <th>Артикул</th>
@@ -279,7 +279,7 @@ export const ReportsPage = () => {
                                 <tbody>
                                     {(stocksQuery.data ?? []).map((row) => (
                                         <tr key={`${row.sku}-${row.warehouse}`}>
-                                            <td className={styles.muted}>{row.sku}</td>
+                                            <td className="muted">{row.sku}</td>
                                             <td>{row.name}</td>
                                             <td>{row.warehouse}</td>
                                             <td className={row.qty === 0 ? styles.danger : ""}>
@@ -293,7 +293,7 @@ export const ReportsPage = () => {
                         )}
 
                         {reportType === "salesByCategory" && (
-                            <table className={styles.table}>
+                            <table className="table">
                                 <thead>
                                     <tr>
                                         <th>Категория</th>
@@ -320,7 +320,7 @@ export const ReportsPage = () => {
                         )}
 
                         {reportType === "abc" && (
-                            <table className={styles.table}>
+                            <table className="table">
                                 <thead>
                                     <tr>
                                         <th>Артикул</th>
@@ -333,7 +333,7 @@ export const ReportsPage = () => {
                                 <tbody>
                                     {(abcQuery.data ?? []).map((row) => (
                                         <tr key={row.sku}>
-                                            <td className={styles.muted}>{row.sku}</td>
+                                            <td className="muted">{row.sku}</td>
                                             <td>{row.name}</td>
                                             <td>{row.revenue.toLocaleString()} ₽</td>
                                             <td>{row.share}%</td>
@@ -347,7 +347,7 @@ export const ReportsPage = () => {
                         )}
 
                         {reportType === "turnover" && (
-                            <table className={styles.table}>
+                            <table className="table">
                                 <thead>
                                     <tr>
                                         <th>Артикул</th>
@@ -361,7 +361,7 @@ export const ReportsPage = () => {
                                 <tbody>
                                     {(turnoverQuery.data ?? []).map((row) => (
                                         <tr key={row.sku}>
-                                            <td className={styles.muted}>{row.sku}</td>
+                                            <td className="muted">{row.sku}</td>
                                             <td>{row.name}</td>
                                             <td>{row.avgStock} шт.</td>
                                             <td>{row.cogs.toLocaleString()} ₽</td>
@@ -376,7 +376,7 @@ export const ReportsPage = () => {
                         )}
 
                         {reportType === "deficit" && (
-                            <table className={styles.table}>
+                            <table className="table">
                                 <thead>
                                     <tr>
                                         <th>Артикул</th>
@@ -389,7 +389,7 @@ export const ReportsPage = () => {
                                 <tbody>
                                     {(deficitQuery.data ?? []).map((row) => (
                                         <tr key={row.sku}>
-                                            <td className={styles.muted}>{row.sku}</td>
+                                            <td className="muted">{row.sku}</td>
                                             <td>{row.name}</td>
                                             <td>{row.stock} шт.</td>
                                             <td>{row.dailySales} шт./день</td>

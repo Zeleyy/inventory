@@ -10,7 +10,10 @@ export const useDeleteCustomer = () => {
                 await db.execute("DELETE FROM customers WHERE customer_id = $1", [customerId]);
             } catch (err) {
                 if (String(err).includes("FOREIGN KEY constraint failed")) {
-                    throw new Error("Невозможно удалить клиента: по нему есть связанные документы");
+                    throw new Error(
+                        "Невозможно удалить клиента: по нему есть связанные документы",
+                        { cause: err },
+                    );
                 }
                 throw err;
             }

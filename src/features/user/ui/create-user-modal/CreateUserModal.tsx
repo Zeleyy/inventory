@@ -145,7 +145,7 @@ export const CreateUserModal = ({ onClose }: ModalComponentProps<"createUser">) 
                     <label style={{ fontSize: "0.875rem" }}>Статус</label>
                     <Select
                         value={draft.isBlocked}
-                        onChange={(val) => setDraft((p) => ({ ...p, isBlocked: String(val) }))}
+                        onChange={(val) => setDraft((p) => ({ ...p, isBlocked: val }))}
                         options={[
                             { value: "0", label: "Активен" },
                             { value: "1", label: "Заблокирован" },

@@ -32,7 +32,7 @@ export const StocksPage = () => {
                 <h1>Остатки на складах</h1>
             </Flex>
 
-            <Flex align="center" wrap="wrap" gap="md" className={styles.card}>
+            <Flex align="center" wrap="wrap" gap="md" className="card">
                 <Input
                     placeholder="Поиск по названию или артикулу..."
                     value={search}
@@ -61,11 +61,11 @@ export const StocksPage = () => {
                 </label>
             </Flex>
 
-            <Flex direction="column" gap="md" className={styles.card}>
+            <Flex direction="column" gap="md" className="card">
                 {isLoading ? (
                     <SpinnerLoader />
                 ) : (
-                    <table className={styles.table}>
+                    <table className="table">
                         <thead>
                             <tr>
                                 <th>Артикул</th>
@@ -78,7 +78,7 @@ export const StocksPage = () => {
                         <tbody>
                             {filteredStocks.length === 0 ? (
                                 <tr>
-                                    <td colSpan={5} className={styles.muted}>
+                                    <td colSpan={5} className="muted">
                                         Позиции не найдены
                                     </td>
                                 </tr>
@@ -90,7 +90,7 @@ export const StocksPage = () => {
 
                                     return (
                                         <tr key={`${item.product_id}-${item.warehouse_id}`}>
-                                            <td className={styles.muted}>{item.sku}</td>
+                                            <td className="muted">{item.sku}</td>
                                             <td>
                                                 <Link
                                                     to={`/product/${item.product_id}`}

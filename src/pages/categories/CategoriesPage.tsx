@@ -1,4 +1,3 @@
-import styles from "./CategoriesPage.module.scss";
 import { useCallback, useMemo, useState } from "react";
 import { Button, Flex, Input } from "@/shared/ui";
 import { useCategories, useDeleteCategory, type Category } from "@/entities/category";
@@ -51,7 +50,7 @@ export const CategoriesPage = () => {
                 </Button>
             </Flex>
 
-            <Flex align="center" gap="md" className={styles.card}>
+            <Flex align="center" gap="md" className="card">
                 <Input
                     placeholder="Поиск по названию или описанию..."
                     value={search}
@@ -59,8 +58,8 @@ export const CategoriesPage = () => {
                 />
             </Flex>
 
-            <Flex direction="column" gap="md" className={styles.card}>
-                <table className={styles.table}>
+            <Flex direction="column" gap="md" className="card">
+                <table className="table">
                     <thead>
                         <tr>
                             <th>ID</th>
@@ -72,9 +71,9 @@ export const CategoriesPage = () => {
                     <tbody>
                         {filteredCategory.map((category) => (
                             <tr key={category.category_id}>
-                                <td className={styles.muted}>{category.category_id}</td>
+                                <td className="muted">{category.category_id}</td>
                                 <td>{category.category_name}</td>
-                                <td className={styles.muted}>{category.description || "—"}</td>
+                                <td className="muted">{category.description || "—"}</td>
                                 <td>
                                     <Flex gap="xs">
                                         <Button

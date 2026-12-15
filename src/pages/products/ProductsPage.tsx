@@ -1,4 +1,3 @@
-import styles from "./ProductsPage.module.scss";
 import { useCallback, useMemo, useState } from "react";
 import { Link } from "react-router";
 import { Button, Flex, Input, Select } from "@/shared/ui";
@@ -102,7 +101,7 @@ export const ProductsPage = () => {
                 </Flex>
             </Flex>
 
-            <Flex align="center" wrap="wrap" gap="md" className={styles.card}>
+            <Flex align="center" wrap="wrap" gap="md" className="card">
                 <Input
                     placeholder="Поиск по названию или артикулу..."
                     value={search}
@@ -111,7 +110,7 @@ export const ProductsPage = () => {
 
                 <Select
                     value={category}
-                    onChange={(val) => setCategory(String(val))}
+                    onChange={(val) => setCategory(val)}
                     options={[
                         { value: "all", label: "Все категории" },
                         ...categories.map((c) => ({
@@ -123,7 +122,7 @@ export const ProductsPage = () => {
 
                 <Select
                     value={supplier}
-                    onChange={(val) => setSupplier(String(val))}
+                    onChange={(val) => setSupplier(val)}
                     options={[
                         { value: "all", label: "Все поставщики" },
                         ...suppliers.map((s) => ({
@@ -134,8 +133,8 @@ export const ProductsPage = () => {
                 />
             </Flex>
 
-            <Flex direction="column" gap="md" className={styles.card}>
-                <table className={styles.table}>
+            <Flex direction="column" gap="md" className="card">
+                <table className="table">
                     <thead>
                         <tr>
                             <th>Артикул</th>
@@ -151,7 +150,7 @@ export const ProductsPage = () => {
                     <tbody>
                         {filteredProducts.map((item) => (
                             <tr key={item.product_id}>
-                                <td className={styles.muted}>{item.sku}</td>
+                                <td className="muted">{item.sku}</td>
                                 <td>
                                     <Link to={`/product/${item.product_id}`} className={"link"}>
                                         {item.product_name}

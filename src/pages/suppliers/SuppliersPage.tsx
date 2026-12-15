@@ -1,4 +1,3 @@
-import styles from "./SuppliersPage.module.scss";
 import { useCallback, useMemo, useState } from "react";
 import { Button, Flex, Input } from "@/shared/ui";
 import { useSuppliers, useDeleteSupplier, type Supplier } from "@/entities/supplier";
@@ -54,7 +53,7 @@ export const SuppliersPage = () => {
                 </Button>
             </Flex>
 
-            <Flex align="center" gap="md" className={styles.card}>
+            <Flex align="center" gap="md" className="card">
                 <Input
                     placeholder="Поиск по компании, контакту, телефону или email..."
                     value={search}
@@ -62,8 +61,8 @@ export const SuppliersPage = () => {
                 />
             </Flex>
 
-            <Flex direction="column" gap="md" className={styles.card}>
-                <table className={styles.table}>
+            <Flex direction="column" gap="md" className="card">
+                <table className="table">
                     <thead>
                         <tr>
                             <th>ID</th>
@@ -78,12 +77,12 @@ export const SuppliersPage = () => {
                     <tbody>
                         {filteredSuppliers.map((supplier) => (
                             <tr key={supplier.supplier_id}>
-                                <td className={styles.muted}>{supplier.supplier_id}</td>
+                                <td className="muted">{supplier.supplier_id}</td>
                                 <td>{supplier.company_name}</td>
-                                <td className={styles.muted}>{supplier.contact_person || "—"}</td>
+                                <td className="muted">{supplier.contact_person || "—"}</td>
                                 <td>{supplier.phone || "—"}</td>
                                 <td>{supplier.email || "—"}</td>
-                                <td className={styles.muted}>
+                                <td className="muted">
                                     {new Date(supplier.created_at).toLocaleDateString("ru-RU")}
                                 </td>
                                 <td>

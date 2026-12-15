@@ -1,4 +1,3 @@
-import styles from "./WarehousesPage.module.scss";
 import { useCallback, useMemo, useState } from "react";
 import { Button, Flex, Input } from "@/shared/ui";
 import { useWarehouses, useDeleteWarehouse, type Warehouse } from "@/entities/warehouse";
@@ -50,7 +49,7 @@ export const WarehousesPage = () => {
                 <Button onClick={() => openModal("createWarehouse", {})}>+ Добавить склад</Button>
             </Flex>
 
-            <Flex align="center" gap="md" className={styles.card}>
+            <Flex align="center" gap="md" className="card">
                 <Input
                     placeholder="Поиск по названию или адресу..."
                     value={search}
@@ -58,8 +57,8 @@ export const WarehousesPage = () => {
                 />
             </Flex>
 
-            <Flex direction="column" gap="md" className={styles.card}>
-                <table className={styles.table}>
+            <Flex direction="column" gap="md" className="card">
+                <table className="table">
                     <thead>
                         <tr>
                             <th>ID</th>
@@ -73,9 +72,9 @@ export const WarehousesPage = () => {
                     <tbody>
                         {filteredWarehouses.map((warehouse) => (
                             <tr key={warehouse.warehouse_id}>
-                                <td className={styles.muted}>{warehouse.warehouse_id}</td>
+                                <td className="muted">{warehouse.warehouse_id}</td>
                                 <td>{warehouse.warehouse_name}</td>
-                                <td className={styles.muted}>{warehouse.address || "—"}</td>
+                                <td className="muted">{warehouse.address || "—"}</td>
                                 <td>{warehouse.area_m2 ?? "—"}</td>
                                 <td>{warehouse.storage_cost_per_m2 ?? "—"}</td>
                                 <td>

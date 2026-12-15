@@ -1,4 +1,3 @@
-import styles from "./LogsPage.module.scss";
 import { useState } from "react";
 import { Button, Flex, Input, Select, SpinnerLoader } from "@/shared/ui";
 import { useAuditLogs, useAuditLogFilterOptions, exportAuditLogs } from "@/entities/log";
@@ -62,7 +61,7 @@ export const LogsPage = () => {
                 </Flex>
             </Flex>
 
-            <Flex direction="column" gap="md" className={styles.card}>
+            <Flex direction="column" gap="md" className="card">
                 <Flex align="center" wrap="wrap" gap="md">
                     <Input
                         placeholder="Поиск по всем полям и JSON..."
@@ -78,7 +77,7 @@ export const LogsPage = () => {
 
                     <Select
                         value={eventType}
-                        onChange={(val) => setEventType(String(val))}
+                        onChange={(val) => setEventType(val)}
                         options={[
                             { value: "all", label: "Все события" },
                             ...(filterOptions?.eventTypes ?? []).map((ev) => ({
@@ -90,7 +89,7 @@ export const LogsPage = () => {
 
                     <Select
                         value={entityType}
-                        onChange={(val) => setEntityType(String(val))}
+                        onChange={(val) => setEntityType(val)}
                         options={[
                             { value: "all", label: "Все сущности" },
                             ...(filterOptions?.entityTypes ?? []).map((ent) => ({
@@ -114,11 +113,11 @@ export const LogsPage = () => {
                 </Flex>
             </Flex>
 
-            <Flex direction="column" gap="md" className={styles.card}>
+            <Flex direction="column" gap="md" className="card">
                 {isLoading ? (
                     <SpinnerLoader />
                 ) : (
-                    <table className={styles.table}>
+                    <table className="table">
                         <thead>
                             <tr>
                                 <th>Время (UTC)</th>
@@ -133,14 +132,14 @@ export const LogsPage = () => {
                         <tbody>
                             {logs.length === 0 ? (
                                 <tr>
-                                    <td colSpan={7} className={styles.muted}>
+                                    <td colSpan={7} className="muted">
                                         Записи не найдены
                                     </td>
                                 </tr>
                             ) : (
                                 logs.map((log) => (
                                     <tr key={log.log_id}>
-                                        <td className={styles.muted}>{formatUtc(log.timestamp)}</td>
+                                        <td className="muted">{formatUtc(log.timestamp)}</td>
                                         <td>{log.event_type}</td>
                                         <td>{log.action ?? "—"}</td>
                                         <td>{log.user_id ?? "system"}</td>
@@ -148,7 +147,7 @@ export const LogsPage = () => {
                                             {log.entity_type ?? "—"}{" "}
                                             {log.entity_id ? `#${log.entity_id}` : ""}
                                         </td>
-                                        <td className={styles.muted}>
+                                        <td className="muted">
                                             {log.user_ip ?? "—"} / {log.workstation_id ?? "—"}
                                         </td>
                                         <td>

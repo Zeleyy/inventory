@@ -86,7 +86,7 @@ export const DocumentsPage = () => {
                 <Button onClick={() => openModal("createDocument", {})}>+ Создать документ</Button>
             </Flex>
 
-            <Flex align="center" wrap="wrap" gap="md" className={styles.card}>
+            <Flex align="center" wrap="wrap" gap="md" className="card">
                 <Input
                     placeholder="Номер документа или контрагент..."
                     value={search}
@@ -95,7 +95,7 @@ export const DocumentsPage = () => {
 
                 <Select
                     value={docType}
-                    onChange={(val) => setDocType(String(val))}
+                    onChange={(val) => setDocType(val)}
                     options={[
                         { value: "all", label: "Все типы" },
                         { value: DocumentType.Receipt, label: "Приходные" },
@@ -108,7 +108,7 @@ export const DocumentsPage = () => {
 
                 <Select
                     value={status}
-                    onChange={(val) => setStatus(String(val))}
+                    onChange={(val) => setStatus(val)}
                     options={[
                         { value: "all", label: "Все статусы" },
                         { value: DocumentStatus.Draft, label: "Черновик" },
@@ -120,11 +120,11 @@ export const DocumentsPage = () => {
                 />
             </Flex>
 
-            <Flex direction="column" gap="md" className={styles.card}>
+            <Flex direction="column" gap="md" className="card">
                 {isLoading ? (
                     <SpinnerLoader />
                 ) : (
-                    <table className={styles.table}>
+                    <table className="table">
                         <thead>
                             <tr>
                                 <th>Номер</th>
@@ -140,7 +140,7 @@ export const DocumentsPage = () => {
                         <tbody>
                             {filteredDocs.length === 0 ? (
                                 <tr>
-                                    <td colSpan={8} className={styles.muted}>
+                                    <td colSpan={8} className="muted">
                                         Документы не найдены
                                     </td>
                                 </tr>
@@ -158,7 +158,7 @@ export const DocumentsPage = () => {
                                         <td>
                                             {DOC_TYPE_LABELS[doc.doc_type]?.label ?? doc.doc_type}
                                         </td>
-                                        <td className={styles.muted}>
+                                        <td className="muted">
                                             {new Date(doc.doc_date).toLocaleDateString("ru-RU")}
                                         </td>
                                         <td>{doc.company_name || "-"}</td>

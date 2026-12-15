@@ -103,7 +103,7 @@ export const AddDocumentItemModal = ({
                     <label style={{ fontSize: "0.875rem" }}>Товар *</label>
                     <Select
                         value={draft.productId}
-                        onChange={(val) => handleProductChange(String(val))}
+                        onChange={(val) => handleProductChange(val)}
                         options={[
                             { value: "", label: "Выберите товар..." },
                             ...products.map((p) => ({

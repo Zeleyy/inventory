@@ -131,7 +131,7 @@ export const CreateMovementModal = ({ onClose }: ModalComponentProps<"createMove
                     <label style={{ fontSize: "0.875rem" }}>Товар *</label>
                     <Select
                         value={draft.productId}
-                        onChange={(val) => handleProductChange(String(val))}
+                        onChange={(val) => handleProductChange(val)}
                         options={[
                             { value: "", label: "Выберите товар..." },
                             ...products.map((p) => ({
@@ -150,7 +150,7 @@ export const CreateMovementModal = ({ onClose }: ModalComponentProps<"createMove
                     </label>
                     <Select
                         value={draft.warehouseId}
-                        onChange={(val) => setDraft((p) => ({ ...p, warehouseId: String(val) }))}
+                        onChange={(val) => setDraft((p) => ({ ...p, warehouseId: val }))}
                         options={[
                             { value: "", label: "Выберите склад..." },
                             ...warehouses.map((w) => ({
@@ -166,9 +166,7 @@ export const CreateMovementModal = ({ onClose }: ModalComponentProps<"createMove
                         <label style={{ fontSize: "0.875rem" }}>Склад-получатель *</label>
                         <Select
                             value={draft.targetWarehouseId}
-                            onChange={(val) =>
-                                setDraft((p) => ({ ...p, targetWarehouseId: String(val) }))
-                            }
+                            onChange={(val) => setDraft((p) => ({ ...p, targetWarehouseId: val }))}
                             options={[
                                 { value: "", label: "Выберите склад-получатель..." },
                                 ...warehouses
@@ -212,7 +210,7 @@ export const CreateMovementModal = ({ onClose }: ModalComponentProps<"createMove
                         <label style={{ fontSize: "0.875rem" }}>Поставщик</label>
                         <Select
                             value={draft.supplierId}
-                            onChange={(val) => setDraft((p) => ({ ...p, supplierId: String(val) }))}
+                            onChange={(val) => setDraft((p) => ({ ...p, supplierId: val }))}
                             options={[
                                 { value: "", label: "Не указан" },
                                 ...suppliers.map((s) => ({

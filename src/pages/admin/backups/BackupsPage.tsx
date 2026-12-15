@@ -1,4 +1,3 @@
-import styles from "./BackupsPage.module.scss";
 import { useState } from "react";
 import { open } from "@tauri-apps/plugin-dialog";
 import { Button, Flex, Input, Select } from "@/shared/ui";
@@ -10,12 +9,7 @@ import {
     useRestoreBackup,
 } from "@/entities/backup";
 import { confirm } from "@/shared/lib/stores";
-
-const formatBytes = (bytes: number) => {
-    if (bytes < 1024) return `${bytes} Б`;
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} КБ`;
-    return `${(bytes / (1024 * 1024)).toFixed(2)} МБ`;
-};
+import { formatBytes } from "@/shared/lib/format";
 
 const formatDate = (timestamp: number) =>
     new Date(timestamp).toLocaleString("ru-RU", {
@@ -88,19 +82,19 @@ export const BackupsPage = () => {
                 </Button>
             </Flex>
 
-            <Flex direction="column" gap="md" className={styles.card}>
+            <Flex direction="column" gap="md" className="card">
                 <Flex direction="column" wrap="wrap" gap="md">
                     <Flex direction="column" gap="xs">
                         <h3>Настройки копирования</h3>
-                        <span className={styles.muted}>
+                        <span className="muted">
                             Папка: {backupDir || "Папка приложения по умолчанию"}
                         </span>
                     </Flex>
 
                     <Flex align="center" wrap="wrap" gap="sm">
-                        <Select
+                        <Select<Schedule>
                             value={schedule}
-                            onChange={(val) => setSchedule(val as Schedule)}
+                            onChange={(val) => setSchedule(val)}
                             options={[
                                 { value: Schedule.Off, label: "Отключено" },
                                 { value: Schedule.Daily, label: "Раз в день" },
@@ -136,15 +130,15 @@ export const BackupsPage = () => {
                 </Flex>
             </Flex>
 
-            <Flex direction="column" gap="md" className={styles.card}>
+            <Flex direction="column" gap="md" className="card">
                 <h3>История резервных копий</h3>
 
                 {isLoading ? (
-                    <span className={styles.muted}>Загрузка списка копий...</span>
+                    <span className="muted">Загрузка списка копий...</span>
                 ) : backups.length === 0 ? (
-                    <span className={styles.muted}>Резервных копий пока нет</span>
+                    <span className="muted">Резервных копий пока нет</span>
                 ) : (
-                    <table className={styles.table}>
+                    <table className="table">
                         <thead>
                             <tr>
                                 <th>Дата создания</th>

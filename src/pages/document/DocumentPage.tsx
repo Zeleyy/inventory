@@ -1,4 +1,3 @@
-import styles from "./DocumentPage.module.scss";
 import { Link, useLoaderData } from "react-router";
 import { Button, Flex, SpinnerLoader } from "@/shared/ui";
 import {
@@ -43,7 +42,7 @@ export const DocumentPage = () => {
     if (!doc) {
         return (
             <Flex direction="column" gap="md">
-                <Link to="/documents" className={styles.muted}>
+                <Link to="/documents" className="muted">
                     ← Назад к документам
                 </Link>
                 <p>Документ не найден</p>
@@ -138,7 +137,7 @@ export const DocumentPage = () => {
         <Flex direction="column" gap="lg">
             <Flex justify="space-between" align="center" wrap="wrap" gap="md">
                 <Flex direction="column" gap="xs">
-                    <Link to="/documents" className={styles.muted}>
+                    <Link to="/documents" className="muted">
                         ← Назад к документам
                     </Link>
                     <h1>
@@ -174,47 +173,47 @@ export const DocumentPage = () => {
                 </Flex>
             </Flex>
 
-            <Flex direction="column" gap="sm" className={styles.card}>
+            <Flex direction="column" gap="sm" className="card">
                 <Flex justify="space-between" wrap="wrap" gap="md">
                     <div>
-                        <span className={styles.muted}>Контрагент: </span>
+                        <span className="muted">Контрагент: </span>
                         <strong>{doc.company_name || "—"}</strong>
                     </div>
                     <div>
-                        <span className={styles.muted}>Склад: </span>
+                        <span className="muted">Склад: </span>
                         <strong>{doc.warehouse_name || "—"}</strong>
                     </div>
                     <div>
-                        <span className={styles.muted}>Дата: </span>
+                        <span className="muted">Дата: </span>
                         <span>{new Date(doc.doc_date).toLocaleDateString("ru-RU")}</span>
                     </div>
                     <div>
-                        <span className={styles.muted}>Статус: </span>
+                        <span className="muted">Статус: </span>
                         <strong>{DOC_STATUS_LABELS[doc.status] ?? doc.status}</strong>
                     </div>
                 </Flex>
 
                 <Flex justify="space-between" wrap="wrap" gap="md">
                     <div>
-                        <span className={styles.muted}>Ответственный: </span>
+                        <span className="muted">Ответственный: </span>
                         <span>{doc.manager_name || "—"}</span>
                     </div>
                     {doc.due_date && (
                         <div>
-                            <span className={styles.muted}>Срок оплаты: </span>
+                            <span className="muted">Срок оплаты: </span>
                             <span>{new Date(doc.due_date).toLocaleDateString("ru-RU")}</span>
                         </div>
                     )}
                     {doc.discount_amount > 0 && (
                         <div>
-                            <span className={styles.muted}>Общая скидка: </span>
+                            <span className="muted">Общая скидка: </span>
                             <span>{doc.discount_amount.toLocaleString()} ₽</span>
                         </div>
                     )}
                 </Flex>
             </Flex>
 
-            <Flex direction="column" gap="md" className={styles.card}>
+            <Flex direction="column" gap="md" className="card">
                 <Flex justify="space-between" align="center">
                     <h3>Состав документа (ID: {doc.document_id})</h3>
                     {isDraft && (
@@ -232,7 +231,7 @@ export const DocumentPage = () => {
                     )}
                 </Flex>
 
-                <table className={styles.table}>
+                <table className="table">
                     <thead>
                         <tr>
                             <th>Артикул</th>
@@ -247,14 +246,14 @@ export const DocumentPage = () => {
                     <tbody>
                         {doc.items.length === 0 ? (
                             <tr>
-                                <td colSpan={isDraft ? 7 : 6} className={styles.muted}>
+                                <td colSpan={isDraft ? 7 : 6} className="muted">
                                     В документе пока нет товаров
                                 </td>
                             </tr>
                         ) : (
                             doc.items.map((item) => (
                                 <tr key={item.document_item_id}>
-                                    <td className={styles.muted}>{item.sku}</td>
+                                    <td className="muted">{item.sku}</td>
                                     <td>
                                         <Link to={`/product/${item.product_id}`} className="link">
                                             {item.product_name}
@@ -264,7 +263,7 @@ export const DocumentPage = () => {
                                         {item.quantity} {item.unit}.
                                     </td>
                                     <td>{item.price.toLocaleString()} ₽</td>
-                                    <td className={styles.muted}>
+                                    <td className="muted">
                                         {item.discount > 0
                                             ? `${item.discount.toLocaleString()} ₽`
                                             : "—"}

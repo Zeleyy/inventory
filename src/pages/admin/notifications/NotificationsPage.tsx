@@ -113,12 +113,12 @@ export const NotificationsPage = () => {
                 </Flex>
             </Flex>
 
-            <Flex direction="column" gap="md" className={styles.card}>
+            <Flex direction="column" gap="md" className="card">
                 <h3>Центр уведомлений</h3>
                 {isNotifsLoading ? (
                     <SpinnerLoader />
                 ) : (
-                    <table className={styles.table}>
+                    <table className="table">
                         <thead>
                             <tr>
                                 <th>Время</th>
@@ -131,7 +131,7 @@ export const NotificationsPage = () => {
                         <tbody>
                             {notifications.length === 0 ? (
                                 <tr>
-                                    <td colSpan={5} className={styles.muted}>
+                                    <td colSpan={5} className="muted">
                                         Уведомлений пока нет
                                     </td>
                                 </tr>
@@ -143,7 +143,7 @@ export const NotificationsPage = () => {
 
                                     return (
                                         <tr key={item.notification_id}>
-                                            <td className={styles.muted}>
+                                            <td className="muted">
                                                 {new Date(item.created_at).toLocaleString("ru-RU", {
                                                     dateStyle: "short",
                                                     timeStyle: "short",
@@ -189,12 +189,12 @@ export const NotificationsPage = () => {
                 )}
             </Flex>
 
-            <Flex direction="column" gap="md" className={styles.card}>
+            <Flex direction="column" gap="md" className="card">
                 <h3>Правила оповещений</h3>
                 {isRulesLoading ? (
                     <SpinnerLoader />
                 ) : (
-                    <table className={styles.table}>
+                    <table className="table">
                         <thead>
                             <tr>
                                 <th>Название</th>
@@ -209,7 +209,7 @@ export const NotificationsPage = () => {
                         <tbody>
                             {rules.length === 0 ? (
                                 <tr>
-                                    <td colSpan={7} className={styles.muted}>
+                                    <td colSpan={7} className="muted">
                                         Правила оповещений не настроены
                                     </td>
                                 </tr>
@@ -217,9 +217,7 @@ export const NotificationsPage = () => {
                                 rules.map((rule) => (
                                     <tr key={rule.rule_id}>
                                         <td>{rule.rule_name}</td>
-                                        <td className={styles.muted}>
-                                            {formatConditionLabel(rule)}
-                                        </td>
+                                        <td className="muted">{formatConditionLabel(rule)}</td>
                                         <td>{rule.scope_label}</td>
                                         <td>
                                             {rule.recipients.length > 0

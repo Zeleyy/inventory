@@ -180,7 +180,7 @@ export const ProcurementPage = () => {
         return (
             <Flex direction="column" gap="md">
                 <h1>Прогнозирование и закупки</h1>
-                <p className={styles.muted}>В справочнике пока нет товаров для расчёта прогноза.</p>
+                <p className="muted">В справочнике пока нет товаров для расчёта прогноза.</p>
             </Flex>
         );
     }
@@ -191,7 +191,7 @@ export const ProcurementPage = () => {
                 <h1>Прогнозирование и закупки</h1>
             </Flex>
 
-            <Flex align="center" wrap="wrap" gap="md" className={styles.card}>
+            <Flex align="center" wrap="wrap" gap="md" className="card">
                 <Input
                     placeholder="Поиск товара по названию или SKU..."
                     value={search}
@@ -207,15 +207,13 @@ export const ProcurementPage = () => {
                     }))}
                 />
 
-                <span className={styles.muted}>
-                    Поставщик: {product.company_name || "Не указан"}
-                </span>
+                <span className="muted">Поставщик: {product.company_name || "Не указан"}</span>
             </Flex>
 
             <div className={styles.grid}>
-                <Flex direction="column" gap="md" className={styles.card}>
+                <Flex direction="column" gap="md" className="card">
                     <h3>История продаж (последние {weeklySales.length} недель)</h3>
-                    <table className={styles.table}>
+                    <table className="table">
                         <thead>
                             <tr>
                                 <th>Неделя</th>
@@ -225,7 +223,7 @@ export const ProcurementPage = () => {
                         <tbody>
                             {weeklySales.map((row) => (
                                 <tr key={row.weekLabel}>
-                                    <td className={styles.muted}>{row.weekLabel}</td>
+                                    <td className="muted">{row.weekLabel}</td>
                                     <td>
                                         {row.quantity} {product.unit}.
                                     </td>
@@ -235,15 +233,15 @@ export const ProcurementPage = () => {
                     </table>
                 </Flex>
 
-                <Flex direction="column" gap="md" className={styles.card}>
+                <Flex direction="column" gap="md" className="card">
                     <h3>Параметры прогноза</h3>
 
                     <Flex direction="column" gap="xs">
-                        <span className={styles.muted}>Метод расчёта</span>
-                        <Select
+                        <span className="muted">Метод расчёта</span>
+                        <Select<ForecastMethod>
                             value={method}
                             onChange={(val) => {
-                                setMethod(val as ForecastMethod);
+                                setMethod(val);
                                 setAppliedAdjustment(null);
                             }}
                             options={[
@@ -261,7 +259,7 @@ export const ProcurementPage = () => {
 
                     {method === "moving_average" ? (
                         <Flex direction="column" gap="xs">
-                            <span className={styles.muted}>Количество недель (n)</span>
+                            <span className="muted">Количество недель (n)</span>
                             <Input
                                 type="number"
                                 min={1}
@@ -275,9 +273,7 @@ export const ProcurementPage = () => {
                         </Flex>
                     ) : (
                         <Flex direction="column" gap="xs">
-                            <span className={styles.muted}>
-                                Коэффициент сглаживания α (0 &lt; α ≤ 1)
-                            </span>
+                            <span className="muted">Коэффициент сглаживания α (0 &lt; α ≤ 1)</span>
                             <Input
                                 type="number"
                                 step={0.1}
@@ -298,31 +294,31 @@ export const ProcurementPage = () => {
                 </Flex>
             </div>
 
-            <Flex direction="column" gap="md" className={styles.card}>
+            <Flex direction="column" gap="md" className="card">
                 <h3>Результаты расчёта</h3>
 
                 <div className={styles.metricsGrid}>
-                    <Flex direction="column" gap="xs" className={styles.metricBox}>
-                        <span className={styles.muted}>Рассчитанный прогноз спроса</span>
+                    <Flex direction="column" gap="xs" className="card">
+                        <span className="muted">Рассчитанный прогноз спроса</span>
                         <h2>
                             {activeForecast} {product.unit}.
                         </h2>
                         {appliedAdjustment && (
-                            <span className={styles.muted}>
+                            <span className="muted">
                                 Скорректировано ({appliedAdjustment.reason})
                             </span>
                         )}
                     </Flex>
 
-                    <Flex direction="column" gap="xs" className={styles.metricBox}>
-                        <span className={styles.muted}>Текущий остаток</span>
+                    <Flex direction="column" gap="xs" className="card">
+                        <span className="muted">Текущий остаток</span>
                         <h2>
                             {currentStock} {product.unit}.
                         </h2>
                     </Flex>
 
-                    <Flex direction="column" gap="xs" className={styles.metricBox}>
-                        <span className={styles.muted}>Минимальная партия</span>
+                    <Flex direction="column" gap="xs" className="card">
+                        <span className="muted">Минимальная партия</span>
                         <h2>
                             {minBatch} {product.unit}.
                         </h2>
@@ -356,26 +352,26 @@ export const ProcurementPage = () => {
             </Flex>
 
             {isAdjustOpen && (
-                <Flex direction="column" gap="md" className={styles.card}>
+                <Flex direction="column" gap="md" className="card">
                     <h3>
                         Ручная корректировка прогноза (базовый: {baseForecast} {product.unit}.)
                     </h3>
 
                     <Flex wrap="wrap" gap="md">
                         <Flex direction="column" gap="xs">
-                            <span className={styles.muted}>Причина корректировки</span>
+                            <span className="muted">Причина корректировки</span>
                             <Select
                                 value={reason}
-                                onChange={(val) => setReason(String(val))}
+                                onChange={(val) => setReason(val)}
                                 options={ADJUSTMENT_REASONS}
                             />
                         </Flex>
 
                         <Flex direction="column" gap="xs">
-                            <span className={styles.muted}>Способ ввода</span>
-                            <Select
+                            <span className="muted">Способ ввода</span>
+                            <Select<"coef" | "manual">
                                 value={adjustMode}
-                                onChange={(val) => setAdjustMode(val as "coef" | "manual")}
+                                onChange={(val) => setAdjustMode(val)}
                                 options={[
                                     { value: "coef", label: "По коэффициенту (напр. 1.5)" },
                                     { value: "manual", label: "Новое значение вручную" },
@@ -385,7 +381,7 @@ export const ProcurementPage = () => {
 
                         {adjustMode === "coef" ? (
                             <Flex direction="column" gap="xs">
-                                <span className={styles.muted}>Коэффициент</span>
+                                <span className="muted">Коэффициент</span>
                                 <Input
                                     type="number"
                                     step={0.1}
@@ -396,9 +392,7 @@ export const ProcurementPage = () => {
                             </Flex>
                         ) : (
                             <Flex direction="column" gap="xs">
-                                <span className={styles.muted}>
-                                    Новый прогноз ({product.unit}.)
-                                </span>
+                                <span className="muted">Новый прогноз ({product.unit}.)</span>
                                 <Input
                                     type="number"
                                     min={0}
@@ -418,9 +412,9 @@ export const ProcurementPage = () => {
                 </Flex>
             )}
 
-            <Flex direction="column" gap="md" className={styles.card}>
+            <Flex direction="column" gap="md" className="card">
                 <h3>История прогнозов по товару</h3>
-                <table className={styles.table}>
+                <table className="table">
                     <thead>
                         <tr>
                             <th>Дата</th>
@@ -435,14 +429,14 @@ export const ProcurementPage = () => {
                     <tbody>
                         {forecastHistory.length === 0 ? (
                             <tr>
-                                <td colSpan={7} className={styles.muted}>
+                                <td colSpan={7} className="muted">
                                     Сохранённых расчётов по этому товару пока нет
                                 </td>
                             </tr>
                         ) : (
                             forecastHistory.map((item) => (
                                 <tr key={item.forecast_id}>
-                                    <td className={styles.muted}>
+                                    <td className="muted">
                                         {new Date(item.created_at).toLocaleString("ru-RU", {
                                             dateStyle: "short",
                                             timeStyle: "short",
@@ -466,9 +460,7 @@ export const ProcurementPage = () => {
                                             ? `${item.adjusted_qty} ${product.unit}. (×${item.correction_factor ?? "—"})`
                                             : "—"}
                                     </td>
-                                    <td className={styles.muted}>
-                                        {item.adjustment_reason || "—"}
-                                    </td>
+                                    <td className="muted">{item.adjustment_reason || "—"}</td>
                                     <td>
                                         <strong>
                                             {item.recommended_order_qty} {product.unit}.

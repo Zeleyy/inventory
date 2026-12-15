@@ -104,7 +104,7 @@ export const CreateProductModal = ({ onClose }: ModalComponentProps<"createProdu
                     <label style={{ fontSize: "0.875rem" }}>Категория</label>
                     <Select
                         value={draft.categoryId}
-                        onChange={(val) => setDraft((p) => ({ ...p, categoryId: String(val) }))}
+                        onChange={(val) => setDraft((p) => ({ ...p, categoryId: val }))}
                         options={[
                             { value: "", label: "Без категории" },
                             ...categories.map((c) => ({
@@ -119,7 +119,7 @@ export const CreateProductModal = ({ onClose }: ModalComponentProps<"createProdu
                     <label style={{ fontSize: "0.875rem" }}>Поставщик</label>
                     <Select
                         value={draft.supplierId}
-                        onChange={(val) => setDraft((p) => ({ ...p, supplierId: String(val) }))}
+                        onChange={(val) => setDraft((p) => ({ ...p, supplierId: val }))}
                         options={[
                             { value: "", label: "Не выбран" },
                             ...suppliers.map((s) => ({

@@ -116,11 +116,9 @@ export const UpdateDocumentModal = ({
                 <Flex direction="column" gap="md">
                     <Flex direction="column" gap="xs">
                         <label style={{ fontSize: "0.875rem" }}>Тип документа *</label>
-                        <Select
+                        <Select<DocumentType>
                             value={draft.docType}
-                            onChange={(val) =>
-                                setDraft((p) => ({ ...p, docType: val as DocumentType }))
-                            }
+                            onChange={(val) => setDraft((p) => ({ ...p, docType: val }))}
                             options={DOC_TYPE_OPTIONS}
                         />
                     </Flex>
@@ -130,9 +128,7 @@ export const UpdateDocumentModal = ({
                             <label style={{ fontSize: "0.875rem" }}>Склад</label>
                             <Select
                                 value={draft.warehouseId}
-                                onChange={(val) =>
-                                    setDraft((p) => ({ ...p, warehouseId: String(val) }))
-                                }
+                                onChange={(val) => setDraft((p) => ({ ...p, warehouseId: val }))}
                                 options={[
                                     { value: "", label: "Не выбран" },
                                     ...warehouses.map((w) => ({
@@ -147,9 +143,7 @@ export const UpdateDocumentModal = ({
                             <label style={{ fontSize: "0.875rem" }}>Поставщик / Контрагент</label>
                             <Select
                                 value={draft.supplierId}
-                                onChange={(val) =>
-                                    setDraft((p) => ({ ...p, supplierId: String(val) }))
-                                }
+                                onChange={(val) => setDraft((p) => ({ ...p, supplierId: val }))}
                                 options={[
                                     { value: "", label: "Не выбран" },
                                     ...suppliers.map((s) => ({
@@ -166,9 +160,7 @@ export const UpdateDocumentModal = ({
                             <label style={{ fontSize: "0.875rem" }}>Ответственный</label>
                             <Select
                                 value={draft.managerId}
-                                onChange={(val) =>
-                                    setDraft((p) => ({ ...p, managerId: String(val) }))
-                                }
+                                onChange={(val) => setDraft((p) => ({ ...p, managerId: val }))}
                                 options={[
                                     { value: "", label: "Не назначен" },
                                     ...users.map((u) => ({

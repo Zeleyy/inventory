@@ -1,6 +1,6 @@
+import styles from "./DashboardPage.module.scss";
 import { useState } from "react";
 import { Button, Flex, ProgressBar, Select, SpinnerLoader } from "@/shared/ui";
-import styles from "./DashboardPage.module.scss";
 import { useDashboardData, type Period } from "./model";
 
 export const DashboardPage = () => {
@@ -18,9 +18,9 @@ export const DashboardPage = () => {
                 <h1>Панель</h1>
 
                 <Flex align="center" gap="sm">
-                    <Select
+                    <Select<Period>
                         value={period}
-                        onChange={(val) => setPeriod(val as Period)}
+                        onChange={(val) => setPeriod(val)}
                         options={[
                             { value: "week", label: "За неделю" },
                             { value: "month", label: "За месяц" },
@@ -45,8 +45,8 @@ export const DashboardPage = () => {
                 <>
                     <div className={styles.kpiGrid}>
                         {kpiList.map((item) => (
-                            <Flex key={item.id} direction="column" gap="xs" className={styles.card}>
-                                <span className={styles.muted}>{item.title}</span>
+                            <Flex key={item.id} direction="column" gap="xs" className="card">
+                                <span className="muted">{item.title}</span>
                                 <Flex justify="space-between" align="baseline" gap="sm">
                                     <h3>{item.value}</h3>
                                     <span className={styles.delta} data-positive={item.isPositive}>
@@ -58,7 +58,7 @@ export const DashboardPage = () => {
                     </div>
 
                     <div className={styles.chartsGrid}>
-                        <Flex direction="column" gap="md" className={styles.card}>
+                        <Flex direction="column" gap="md" className="card">
                             <h3>Динамика выручки</h3>
                             <Flex
                                 align="flex-end"
@@ -79,20 +79,20 @@ export const DashboardPage = () => {
                                             style={{ height: `${bar.percent}%` }}
                                             title={`${bar.value.toLocaleString()} ₽`}
                                         />
-                                        <span className={styles.muted}>{bar.label}</span>
+                                        <span className="muted">{bar.label}</span>
                                     </Flex>
                                 ))}
                             </Flex>
                         </Flex>
 
-                        <Flex direction="column" gap="md" className={styles.card}>
+                        <Flex direction="column" gap="md" className="card">
                             <h3>Структура продаж по категориям</h3>
                             <Flex direction="column" gap="md">
                                 {categoryShareList.map((cat) => (
                                     <Flex key={cat.name} direction="column" gap="xs">
                                         <Flex justify="space-between">
                                             <span>{cat.name}</span>
-                                            <span className={styles.muted}>
+                                            <span className="muted">
                                                 {cat.share}% ({cat.amount})
                                             </span>
                                         </Flex>
@@ -107,9 +107,9 @@ export const DashboardPage = () => {
                         </Flex>
                     </div>
 
-                    <Flex direction="column" gap="md" className={styles.card}>
+                    <Flex direction="column" gap="md" className="card">
                         <h3>Топ-5 продаваемых товаров</h3>
-                        <table className={styles.table}>
+                        <table className="table">
                             <thead>
                                 <tr>
                                     <th>Товар</th>

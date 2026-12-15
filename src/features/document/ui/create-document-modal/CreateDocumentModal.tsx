@@ -187,9 +187,7 @@ export const CreateDocumentModal = ({ onClose }: ModalComponentProps<"createDocu
                         <label style={{ fontSize: "0.875rem" }}>Тип документа *</label>
                         <Select
                             value={draft.docType}
-                            onChange={(val) =>
-                                setDraft((p) => ({ ...p, docType: val as DocumentType }))
-                            }
+                            onChange={(val) => setDraft((p) => ({ ...p, docType: val }))}
                             options={DOC_TYPE_OPTIONS}
                         />
                     </Flex>
@@ -198,9 +196,7 @@ export const CreateDocumentModal = ({ onClose }: ModalComponentProps<"createDocu
                         <label style={{ fontSize: "0.875rem" }}>Статус</label>
                         <Select
                             value={draft.status}
-                            onChange={(val) =>
-                                setDraft((p) => ({ ...p, status: val as DocumentStatus }))
-                            }
+                            onChange={(val) => setDraft((p) => ({ ...p, status: val }))}
                             options={DOC_STATUS_OPTIONS}
                         />
                     </Flex>
@@ -211,9 +207,7 @@ export const CreateDocumentModal = ({ onClose }: ModalComponentProps<"createDocu
                         <label style={{ fontSize: "0.875rem" }}>Склад</label>
                         <Select
                             value={draft.warehouseId}
-                            onChange={(val) =>
-                                setDraft((p) => ({ ...p, warehouseId: String(val) }))
-                            }
+                            onChange={(val) => setDraft((p) => ({ ...p, warehouseId: val }))}
                             options={[
                                 { value: "", label: "Не выбран" },
                                 ...warehouses.map((w) => ({
@@ -228,7 +222,7 @@ export const CreateDocumentModal = ({ onClose }: ModalComponentProps<"createDocu
                         <label style={{ fontSize: "0.875rem" }}>Поставщик / Контрагент</label>
                         <Select
                             value={draft.supplierId}
-                            onChange={(val) => setDraft((p) => ({ ...p, supplierId: String(val) }))}
+                            onChange={(val) => setDraft((p) => ({ ...p, supplierId: val }))}
                             options={[
                                 { value: "", label: "Не выбран" },
                                 ...suppliers.map((s) => ({
@@ -245,7 +239,7 @@ export const CreateDocumentModal = ({ onClose }: ModalComponentProps<"createDocu
                         <label style={{ fontSize: "0.875rem" }}>Ответственный</label>
                         <Select
                             value={draft.managerId}
-                            onChange={(val) => setDraft((p) => ({ ...p, managerId: String(val) }))}
+                            onChange={(val) => setDraft((p) => ({ ...p, managerId: val }))}
                             options={[
                                 { value: "", label: "Не назначен" },
                                 ...users.map((u) => ({
@@ -287,7 +281,7 @@ export const CreateDocumentModal = ({ onClose }: ModalComponentProps<"createDocu
                         <Flex key={row.key} gap="xs" align="flex-end">
                             <Select
                                 value={row.productId}
-                                onChange={(val) => handleItemProductChange(row.key, String(val))}
+                                onChange={(val) => handleItemProductChange(row.key, val)}
                                 options={[
                                     { value: "", label: "Товар..." },
                                     ...products.map((p) => ({

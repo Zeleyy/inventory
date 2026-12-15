@@ -152,11 +152,9 @@ export const NotificationRuleModal = ({
 
                 <Flex direction="column" gap="xs">
                     <label style={{ fontSize: "0.875rem" }}>Событие / Условие *</label>
-                    <Select
+                    <Select<RuleEventType>
                         value={draft.eventType}
-                        onChange={(val) =>
-                            setDraft((p) => ({ ...p, eventType: val as RuleEventType }))
-                        }
+                        onChange={(val) => setDraft((p) => ({ ...p, eventType: val }))}
                         options={EVENT_TYPE_OPTIONS}
                     />
                 </Flex>
@@ -186,12 +184,12 @@ export const NotificationRuleModal = ({
                 <Flex gap="sm" wrap="wrap">
                     <Flex direction="column" gap="xs" style={{ flex: 1, minWidth: 160 }}>
                         <label style={{ fontSize: "0.875rem" }}>Область действия</label>
-                        <Select
+                        <Select<NotificationScopeType>
                             value={draft.scopeType}
                             onChange={(val) =>
                                 setDraft((p) => ({
                                     ...p,
-                                    scopeType: val as NotificationScopeType,
+                                    scopeType: val,
                                     scopeId: "",
                                 }))
                             }
@@ -204,9 +202,7 @@ export const NotificationRuleModal = ({
                             <label style={{ fontSize: "0.875rem" }}>Объект *</label>
                             <Select
                                 value={draft.scopeId}
-                                onChange={(val) =>
-                                    setDraft((p) => ({ ...p, scopeId: String(val) }))
-                                }
+                                onChange={(val) => setDraft((p) => ({ ...p, scopeId: val }))}
                                 options={[
                                     { value: "", label: "Выберите..." },
                                     ...scopeTargetOptions,
@@ -219,11 +215,9 @@ export const NotificationRuleModal = ({
                 <Flex gap="sm" wrap="wrap">
                     <Flex direction="column" gap="xs" style={{ flex: 1, minWidth: 160 }}>
                         <label style={{ fontSize: "0.875rem" }}>Канал доставки</label>
-                        <Select
+                        <Select<NotificationChannel>
                             value={draft.channel}
-                            onChange={(val) =>
-                                setDraft((p) => ({ ...p, channel: val as NotificationChannel }))
-                            }
+                            onChange={(val) => setDraft((p) => ({ ...p, channel: val }))}
                             options={CHANNEL_OPTIONS}
                         />
                     </Flex>
@@ -232,9 +226,7 @@ export const NotificationRuleModal = ({
                         <label style={{ fontSize: "0.875rem" }}>Получатель</label>
                         <Select
                             value={draft.recipientId}
-                            onChange={(val) =>
-                                setDraft((p) => ({ ...p, recipientId: String(val) }))
-                            }
+                            onChange={(val) => setDraft((p) => ({ ...p, recipientId: val }))}
                             options={[
                                 { value: "", label: "Автор правила (по умолчанию)" },
                                 ...users.map((u) => ({

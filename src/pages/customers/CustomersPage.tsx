@@ -1,4 +1,3 @@
-import styles from "./CustomersPage.module.scss";
 import { useCallback, useMemo, useState } from "react";
 import { Button, Flex, Input, SpinnerLoader } from "@/shared/ui";
 import { useCustomers, useDeleteCustomer, type Customer } from "@/entities/customer";
@@ -57,7 +56,7 @@ export const CustomersPage = () => {
                 <Button onClick={() => openModal("createCustomer", {})}>+ Добавить клиента</Button>
             </Flex>
 
-            <Flex align="center" gap="md" className={styles.card}>
+            <Flex align="center" gap="md" className="card">
                 <Input
                     placeholder="Поиск по названию, контакту, телефону или email..."
                     value={search}
@@ -65,11 +64,11 @@ export const CustomersPage = () => {
                 />
             </Flex>
 
-            <Flex direction="column" gap="md" className={styles.card}>
+            <Flex direction="column" gap="md" className="card">
                 {isLoading ? (
                     <SpinnerLoader />
                 ) : (
-                    <table className={styles.table}>
+                    <table className="table">
                         <thead>
                             <tr>
                                 <th>ID</th>
@@ -83,20 +82,18 @@ export const CustomersPage = () => {
                         <tbody>
                             {filteredCustomers.length === 0 ? (
                                 <tr>
-                                    <td colSpan={6} className={styles.muted}>
+                                    <td colSpan={6} className="muted">
                                         Клиенты не найдены
                                     </td>
                                 </tr>
                             ) : (
                                 filteredCustomers.map((customer) => (
                                     <tr key={customer.customer_id}>
-                                        <td className={styles.muted}>{customer.customer_id}</td>
+                                        <td className="muted">{customer.customer_id}</td>
                                         <td>{customer.customer_name}</td>
-                                        <td className={styles.muted}>
-                                            {customer.contact_person || "—"}
-                                        </td>
+                                        <td className="muted">{customer.contact_person || "—"}</td>
                                         <td>{customer.phone || "—"}</td>
-                                        <td className={styles.muted}>{customer.email || "—"}</td>
+                                        <td className="muted">{customer.email || "—"}</td>
                                         <td>
                                             <Flex gap="xs">
                                                 <Button

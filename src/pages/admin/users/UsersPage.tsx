@@ -66,7 +66,7 @@ export const UsersPage = () => {
                 <Button onClick={() => openModal("createUser", {})}>+ Добавить</Button>
             </Flex>
 
-            <Flex align="center" wrap="wrap" gap="md" className={styles.card}>
+            <Flex align="center" wrap="wrap" gap="md" className="card">
                 <Input
                     placeholder="Поиск по логину, ФИО, email, роли или Telegram..."
                     value={search}
@@ -75,7 +75,7 @@ export const UsersPage = () => {
 
                 <Select
                     value={roleFilter}
-                    onChange={(val) => setRoleFilter(String(val))}
+                    onChange={(val) => setRoleFilter(val)}
                     options={[
                         { value: "all", label: "Все роли" },
                         ...roles.map((r) => ({
@@ -86,8 +86,8 @@ export const UsersPage = () => {
                 />
             </Flex>
 
-            <Flex direction="column" gap="md" className={styles.card}>
-                <table className={styles.table}>
+            <Flex direction="column" gap="md" className="card">
+                <table className="table">
                     <thead>
                         <tr>
                             <th>ID</th>
@@ -103,7 +103,7 @@ export const UsersPage = () => {
                     <tbody>
                         {filteredUsers.map((user) => (
                             <tr key={user.user_id}>
-                                <td className={styles.muted}>{user.user_id}</td>
+                                <td className="muted">{user.user_id}</td>
                                 <td>{user.login}</td>
                                 <td>{user.full_name || "—"}</td>
                                 <td>
@@ -111,8 +111,8 @@ export const UsersPage = () => {
                                         ? user.roles.map((r) => r.role_name).join(", ")
                                         : "—"}
                                 </td>
-                                <td className={styles.muted}>{user.email || "—"}</td>
-                                <td className={styles.muted}>{user.telegram_id || "—"}</td>
+                                <td className="muted">{user.email || "—"}</td>
+                                <td className="muted">{user.telegram_id || "—"}</td>
                                 <td className={user.is_blocked === 1 ? styles.debt : ""}>
                                     {user.is_blocked === 1 ? "Заблокирован" : "Активен"}
                                 </td>

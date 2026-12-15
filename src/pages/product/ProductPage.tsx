@@ -1,9 +1,9 @@
+import styles from "./ProductPage.module.scss";
 import { Link, useLoaderData } from "react-router";
 import { Button, Flex, SpinnerLoader } from "@/shared/ui";
 import { useModalStore } from "@/shared/lib/stores";
 import { useProduct, useProductStocks, useProductPriceHistory } from "@/entities/product";
 import { useMovements } from "@/entities/movement";
-import styles from "./ProductPage.module.scss";
 
 const OPERATION_LABELS: Record<string, string> = {
     receipt: "Приход",
@@ -29,7 +29,7 @@ export const ProductPage = () => {
     if (!product) {
         return (
             <Flex direction="column" gap="md">
-                <Link to="/products" className={styles.muted}>
+                <Link to="/products" className="muted">
                     ← Назад к списку товаров
                 </Link>
                 <p>Товар не найден</p>
@@ -43,11 +43,11 @@ export const ProductPage = () => {
         <Flex direction="column" gap="lg">
             <Flex justify="space-between" align="center" wrap="wrap" gap="md">
                 <Flex direction="column" gap="xs">
-                    <Link to="/products" className={styles.muted}>
+                    <Link to="/products" className="muted">
                         ← Назад к списку товаров
                     </Link>
                     <h1>
-                        {product.product_name} <span className={styles.muted}>({product.sku})</span>
+                        {product.product_name} <span className="muted">({product.sku})</span>
                     </h1>
                 </Flex>
 
@@ -70,33 +70,33 @@ export const ProductPage = () => {
             </Flex>
 
             <div className={styles.grid}>
-                <Flex direction="column" gap="sm" className={styles.card}>
+                <Flex direction="column" gap="sm" className="card">
                     <h3>Характеристики</h3>
                     <Flex justify="space-between">
-                        <span className={styles.muted}>Категория</span>
+                        <span className="muted">Категория</span>
                         <span>{product.category_name || "—"}</span>
                     </Flex>
                     <Flex justify="space-between">
-                        <span className={styles.muted}>Поставщик</span>
+                        <span className="muted">Поставщик</span>
                         <span>{product.company_name || "—"}</span>
                     </Flex>
                     <Flex justify="space-between">
-                        <span className={styles.muted}>Цена закупа</span>
+                        <span className="muted">Цена закупа</span>
                         <span>{product.purchase_price} ₽</span>
                     </Flex>
                     <Flex justify="space-between">
-                        <span className={styles.muted}>Цена продажи</span>
+                        <span className="muted">Цена продажи</span>
                         <span>{product.sale_price} ₽</span>
                     </Flex>
                     <Flex justify="space-between">
-                        <span className={styles.muted}>Мин. партия заказа</span>
+                        <span className="muted">Мин. партия заказа</span>
                         <span>
                             {product.min_order_qty} {product.unit}.
                         </span>
                     </Flex>
                 </Flex>
 
-                <Flex direction="column" gap="md" className={styles.card}>
+                <Flex direction="column" gap="md" className="card">
                     <Flex justify="space-between" align="baseline">
                         <h3>Остатки по складам</h3>
                         <span>
@@ -104,7 +104,7 @@ export const ProductPage = () => {
                         </span>
                     </Flex>
 
-                    <table className={styles.table}>
+                    <table className="table">
                         <thead>
                             <tr>
                                 <th>Склад</th>
@@ -125,15 +125,15 @@ export const ProductPage = () => {
                 </Flex>
             </div>
 
-            <Flex direction="column" gap="md" className={styles.card}>
+            <Flex direction="column" gap="md" className="card">
                 <Flex justify="space-between" align="center">
                     <h3>История движений</h3>
-                    <Link to="/movements" className={styles.muted}>
+                    <Link to="/movements" className="muted">
                         Все операции →
                     </Link>
                 </Flex>
 
-                <table className={styles.table}>
+                <table className="table">
                     <thead>
                         <tr>
                             <th>Дата</th>
@@ -146,7 +146,7 @@ export const ProductPage = () => {
                     <tbody>
                         {movements.length === 0 ? (
                             <tr>
-                                <td colSpan={5} className={styles.muted}>
+                                <td colSpan={5} className="muted">
                                     Операций по товару пока нет
                                 </td>
                             </tr>
@@ -161,7 +161,7 @@ export const ProductPage = () => {
                                           : "";
                                 return (
                                     <tr key={move.stock_movement_id}>
-                                        <td className={styles.muted}>
+                                        <td className="muted">
                                             {new Date(move.movement_date).toLocaleString("ru-RU", {
                                                 dateStyle: "short",
                                                 timeStyle: "short",
@@ -185,9 +185,9 @@ export const ProductPage = () => {
                 </table>
             </Flex>
 
-            <Flex direction="column" gap="md" className={styles.card}>
+            <Flex direction="column" gap="md" className="card">
                 <h3>История цен</h3>
-                <table className={styles.table}>
+                <table className="table">
                     <thead>
                         <tr>
                             <th>Дата</th>
@@ -199,14 +199,14 @@ export const ProductPage = () => {
                     <tbody>
                         {priceHistory.length === 0 ? (
                             <tr>
-                                <td colSpan={4} className={styles.muted}>
+                                <td colSpan={4} className="muted">
                                     Цена продажи не менялась
                                 </td>
                             </tr>
                         ) : (
                             priceHistory.map((item) => (
                                 <tr key={item.log_id}>
-                                    <td className={styles.muted}>
+                                    <td className="muted">
                                         {new Date(item.timestamp).toLocaleDateString("ru-RU")}
                                     </td>
                                     <td>{item.old_sale_price} ₽</td>
