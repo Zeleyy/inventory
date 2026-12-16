@@ -10,6 +10,7 @@ export interface Product {
     min_stock: number;
     min_order_qty: number;
     created_at: number;
+    barcode: string;
 }
 
 export interface ProductListItem extends Product {

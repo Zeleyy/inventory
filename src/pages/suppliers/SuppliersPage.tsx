@@ -1,13 +1,12 @@
 import { useCallback, useMemo, useState } from "react";
 import { Button, Flex, Input } from "@/shared/ui";
 import { useSuppliers, useDeleteSupplier, type Supplier } from "@/entities/supplier";
-import { confirm, useModalStore } from "@/shared/lib/stores";
+import { confirm, openModal } from "@/shared/lib/stores";
 
 export const SuppliersPage = () => {
     const [search, setSearch] = useState("");
     const { data: suppliers } = useSuppliers();
     const { mutateAsync: deleteSupplier } = useDeleteSupplier();
-    const openModal = useModalStore((s) => s.openModal);
 
     const filteredSuppliers = useMemo(() => {
         const query = search.trim().toLowerCase();
@@ -37,12 +36,9 @@ export const SuppliersPage = () => {
         [deleteSupplier],
     );
 
-    const updateHandle = useCallback(
-        (supplierId: number) => {
-            openModal("updateSupplier", { supplierId });
-        },
-        [openModal],
-    );
+    const updateHandle = (supplierId: number) => {
+        openModal("updateSupplier", { supplierId });
+    };
 
     return (
         <Flex direction="column" gap="lg">

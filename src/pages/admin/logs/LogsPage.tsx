@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Button, Flex, Input, Select, SpinnerLoader } from "@/shared/ui";
 import { useAuditLogs, useAuditLogFilterOptions, exportAuditLogs } from "@/entities/log";
-import { useModalStore } from "@/shared/lib/stores";
+import { openModal } from "@/shared/lib/stores";
 
 export const LogsPage = () => {
     const [search, setSearch] = useState("");
@@ -10,8 +10,6 @@ export const LogsPage = () => {
     const [entityType, setEntityType] = useState("all");
     const [dateFrom, setDateFrom] = useState("");
     const [dateTo, setDateTo] = useState("");
-
-    const openModal = useModalStore((s) => s.openModal);
 
     const { data: logs = [], isLoading } = useAuditLogs({
         search,

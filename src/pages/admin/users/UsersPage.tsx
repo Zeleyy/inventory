@@ -2,7 +2,7 @@ import styles from "./UsersPage.module.scss";
 import { useCallback, useMemo, useState } from "react";
 import { Button, Flex, Input, Select } from "@/shared/ui";
 import { useUsers, useDeleteUser, useRoles, type User } from "@/entities/user";
-import { confirm, useModalStore } from "@/shared/lib/stores";
+import { confirm, openModal } from "@/shared/lib/stores";
 import { toast } from "sonner";
 
 export const UsersPage = () => {
@@ -12,7 +12,6 @@ export const UsersPage = () => {
     const { data: users = [] } = useUsers();
     const { data: roles = [] } = useRoles();
     const { mutateAsync: deleteUser } = useDeleteUser();
-    const openModal = useModalStore((s) => s.openModal);
 
     const filteredUsers = useMemo(() => {
         const query = search.trim().toLowerCase();
@@ -52,12 +51,9 @@ export const UsersPage = () => {
         [deleteUser],
     );
 
-    const updateHandle = useCallback(
-        (userId: number) => {
-            openModal("updateUser", { userId });
-        },
-        [openModal],
-    );
+    const updateHandle = (userId: number) => {
+        openModal("updateUser", { userId });
+    };
 
     return (
         <Flex direction="column" gap="lg">

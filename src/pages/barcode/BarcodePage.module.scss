@@ -1,0 +1,9 @@
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--spacing-sm);
+
+    @container (max-width: 800px) {
+        grid-template-columns: 1fr;
+    }
+}

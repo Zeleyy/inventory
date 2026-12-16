@@ -6,6 +6,7 @@ export interface PriceListItem {
     product_name: string;
     category_name: string | null;
     sale_price: number;
+    supplier_name: string | null;
     total_quantity: number;
 }
 
@@ -16,12 +17,14 @@ export const exportPriceList = async () => {
           p.sku,
           p.product_name,
           c.category_name,
+          sp.company_name AS supplier_name,
           p.sale_price,
           COALESCE(SUM(s.quantity), 0) AS total_quantity
         FROM products p
         LEFT JOIN categories c ON c.category_id = p.category_id
         LEFT JOIN stocks s ON s.product_id = p.product_id
-        GROUP BY p.product_id, p.sku, p.product_name, c.category_name, p.sale_price
+        LEFT JOIN suppliers sp ON sp.supplier_id = p.supplier_id
+        GROUP BY p.product_id, p.sku, p.product_name, c.category_name, sp.company_name, p.sale_price
         ORDER BY p.sku
     `);
 
@@ -37,6 +40,7 @@ export const exportPriceList = async () => {
             product_name: "Название",
             category_name: "Категория",
             sale_price: "Цена продажи",
+            supplier_name: "Поставщик",
             total_quantity: "Общий остаток",
         },
     });

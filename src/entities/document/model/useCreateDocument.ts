@@ -62,9 +62,10 @@ export const useCreateDocument = () => {
                 throw new Error("Не удалось получить ID созданного документа");
             }
 
-            for (const item of data.items) {
-                await db.execute(
-                    `
+            await Promise.all(
+                data.items.map((item) =>
+                    db.execute(
+                        `
                         INSERT INTO document_items (
                             document_id,
                             product_id,
@@ -75,16 +76,17 @@ export const useCreateDocument = () => {
                         )
                         VALUES ($1, $2, $3, $4, $5, $6)
                     `,
-                    [
-                        documentId,
-                        item.product_id,
-                        item.quantity,
-                        item.price,
-                        item.cost,
-                        item.discount,
-                    ],
-                );
-            }
+                        [
+                            documentId,
+                            item.product_id,
+                            item.quantity,
+                            item.price,
+                            item.cost,
+                            item.discount,
+                        ],
+                    ),
+                ),
+            );
 
             await db.execute(
                 `

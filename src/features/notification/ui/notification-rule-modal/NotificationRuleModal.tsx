@@ -51,10 +51,10 @@ export const NotificationRuleModal = ({
 
     const [draft, setDraft] = useState({
         ruleName: rule?.rule_name ?? "",
-        eventType: (rule?.event_type ?? "low_stock") as RuleEventType,
-        scopeType: (rule?.scope_type ?? "all") as NotificationScopeType,
+        eventType: rule?.event_type ?? "low_stock",
+        scopeType: rule?.scope_type ?? "all",
         scopeId: rule?.scope_id ? String(rule.scope_id) : "",
-        channel: (rule?.channel ?? "internal") as NotificationChannel,
+        channel: rule?.channel ?? "internal",
         recipientId: firstRecipientId !== undefined ? String(rule.recipients[0].recipient_id) : "",
         days: initialDays,
         minAmount: initialAmount,

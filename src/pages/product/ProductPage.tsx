@@ -1,9 +1,14 @@
 import styles from "./ProductPage.module.scss";
 import { Link, useLoaderData } from "react-router";
 import { Button, Flex, SpinnerLoader } from "@/shared/ui";
-import { useModalStore } from "@/shared/lib/stores";
-import { useProduct, useProductStocks, useProductPriceHistory } from "@/entities/product";
+import {
+    useProduct,
+    useProductStocks,
+    useProductPriceHistory,
+    Ean13Barcode,
+} from "@/entities/product";
 import { useMovements } from "@/entities/movement";
+import { openModal } from "@/shared/lib/stores";
 
 const OPERATION_LABELS: Record<string, string> = {
     receipt: "Приход",
@@ -15,7 +20,6 @@ const OPERATION_LABELS: Record<string, string> = {
 
 export const ProductPage = () => {
     const { productId } = useLoaderData<{ productId: number }>();
-    const openModal = useModalStore((s) => s.openModal);
 
     const { data: product, isLoading } = useProduct(productId);
     const { data: stocks = [] } = useProductStocks(productId);
@@ -122,6 +126,10 @@ export const ProductPage = () => {
                             ))}
                         </tbody>
                     </table>
+                </Flex>
+
+                <Flex direction="column" align="center" className="card">
+                    <Ean13Barcode value={product.barcode} />
                 </Flex>
             </div>
 

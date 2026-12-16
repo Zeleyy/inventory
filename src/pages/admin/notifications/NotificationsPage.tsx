@@ -12,7 +12,7 @@ import {
     type NotificationItem,
     type NotificationRule,
 } from "@/entities/notification";
-import { confirm, useModalStore } from "@/shared/lib/stores";
+import { confirm, openModal } from "@/shared/lib/stores";
 import { toast } from "sonner";
 import styles from "./NotificationsPage.module.scss";
 
@@ -46,8 +46,6 @@ const getEntityLink = (item: NotificationItem): string | null => {
 };
 
 export const NotificationsPage = () => {
-    const openModal = useModalStore((s) => s.openModal);
-
     const { data: notifications = [], isLoading: isNotifsLoading } = useNotifications();
     const { data: rules = [], isLoading: isRulesLoading } = useNotificationRules();
 

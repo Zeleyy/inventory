@@ -9,7 +9,7 @@ import {
     DocumentStatus,
     type DocumentListItem,
 } from "@/entities/document";
-import { confirm, useModalStore } from "@/shared/lib/stores";
+import { confirm, openModal } from "@/shared/lib/stores";
 import { toast } from "sonner";
 
 const DOC_TYPE_LABELS: Record<DocumentType, { label: string; prefix: string }> = {
@@ -40,7 +40,6 @@ export const DocumentsPage = () => {
 
     const { data: documents = [], isLoading } = useDocuments();
     const { mutateAsync: deleteDocument } = useDeleteDocument();
-    const openModal = useModalStore((s) => s.openModal);
 
     const filteredDocs = useMemo(() => {
         const query = search.trim().toLowerCase();

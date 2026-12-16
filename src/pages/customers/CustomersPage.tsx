@@ -1,14 +1,13 @@
 import { useCallback, useMemo, useState } from "react";
 import { Button, Flex, Input, SpinnerLoader } from "@/shared/ui";
 import { useCustomers, useDeleteCustomer, type Customer } from "@/entities/customer";
-import { confirm, useModalStore } from "@/shared/lib/stores";
+import { confirm, openModal } from "@/shared/lib/stores";
 import { toast } from "sonner";
 
 export const CustomersPage = () => {
     const [search, setSearch] = useState("");
     const { data: customers = [], isLoading } = useCustomers();
     const { mutateAsync: deleteCustomer } = useDeleteCustomer();
-    const openModal = useModalStore((s) => s.openModal);
 
     const filteredCustomers = useMemo(() => {
         const query = search.trim().toLowerCase();
@@ -42,12 +41,9 @@ export const CustomersPage = () => {
         [deleteCustomer],
     );
 
-    const updateHandle = useCallback(
-        (customerId: number) => {
-            openModal("updateCustomer", { customerId });
-        },
-        [openModal],
-    );
+    const updateHandle = (customerId: number) => {
+        openModal("updateCustomer", { customerId });
+    };
 
     return (
         <Flex direction="column" gap="lg">

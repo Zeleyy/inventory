@@ -1,6 +1,7 @@
 export * from "./types";
 
 export { useProducts } from "./useProducts";
+export { useProductByBarcode } from "./useProductByBarcode";
 export { useProduct } from "./useProduct";
 export { useCreateProduct } from "./useCreateProduct";
 export { useUpdateProduct } from "./useUpdateProduct";

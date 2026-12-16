@@ -13,6 +13,7 @@ const MAIN_LINKS = [
     { path: "/documents", label: "Документы" },
     { path: "/procurement", label: "Закупки" },
     { path: "/reports", label: "Отчёты" },
+    { path: "/barcode", label: "Штрих код" },
 ];
 
 const ADMIN_ROLES = new Set<Role>([Role.Admin, Role.Auditor]);

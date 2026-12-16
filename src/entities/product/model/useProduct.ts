@@ -23,6 +23,7 @@ export const useProduct = (productId: number) => {
                         p.min_stock,
                         p.min_order_qty,
                         p.created_at,
+                        p.barcode,
                         c.category_name,
                         s.company_name
                     FROM products p

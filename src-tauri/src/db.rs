@@ -15,6 +15,12 @@ pub fn build_sql_plugin<R: tauri::Runtime>()
             sql: include_str!("../migrations/002_init_defaults.sql"),
             kind: MigrationKind::Up,
         },
+        Migration {
+            version: 3,
+            description: "add_product_barcode",
+            sql: include_str!("../migrations/003_add_product_barcode.sql"),
+            kind: MigrationKind::Up,
+        },
     ];
 
     tauri_plugin_sql::Builder::default()

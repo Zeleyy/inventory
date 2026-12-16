@@ -1,10 +1,11 @@
 import styles from "./Button.module.scss";
-import React, {
+import {
     forwardRef,
-    type ElementType,
     type ComponentPropsWithRef,
-    type ForwardedRef,
+    type ComponentRef,
     type CSSProperties,
+    type ElementType,
+    type ForwardedRef,
     type ReactElement,
 } from "react";
 import clsx from "clsx";
@@ -35,13 +36,23 @@ export type ButtonProps<T extends ElementType = "button"> = BaseButtonProps & {
     as?: T;
 } & Omit<ComponentPropsWithRef<T>, keyof BaseButtonProps | "as">;
 
+type ClassNameProp<T extends ElementType> = ComponentPropsWithRef<T>["className"];
+
+type ClassNameRenderProps<T extends ElementType> =
+    Extract<ClassNameProp<T>, (...args: never[]) => unknown> extends (
+        arg: infer P,
+        ...args: never[]
+    ) => unknown
+        ? P
+        : never;
+
 const ButtonInner = <T extends ElementType = "button">(
     {
         children,
         variant = "primary",
         size = "medium",
         colorScheme,
-        className = "",
+        className,
         fullWidth = false,
         disabled = false,
         square = false,
@@ -51,9 +62,9 @@ const ButtonInner = <T extends ElementType = "button">(
         radius = "md",
         ...rest
     }: ButtonProps<T>,
-    ref: React.ForwardedRef<any>,
+    ref: ForwardedRef<ComponentRef<T>>,
 ) => {
-    const Component = as || "button";
+    const Component: ElementType = as ?? "button";
 
     const baseClassNames = clsx(
         styles.button,
@@ -69,9 +80,9 @@ const ButtonInner = <T extends ElementType = "button">(
         typeof className === "string" ? className : undefined,
     );
 
-    const classNames =
+    const resolvedClassName =
         typeof className === "function"
-            ? (renderProps: any) => clsx(baseClassNames, className(renderProps))
+            ? (renderProps: ClassNameRenderProps<T>) => clsx(baseClassNames, className(renderProps))
             : baseClassNames;
 
     const customStyle = colorScheme
@@ -87,7 +98,7 @@ const ButtonInner = <T extends ElementType = "button">(
     return (
         <Component
             ref={ref}
-            className={classNames as any}
+            className={resolvedClassName}
             style={customStyle}
             disabled={Component === "button" ? disabled : undefined}
             aria-disabled={Component !== "button" && disabled ? true : undefined}
@@ -99,5 +110,5 @@ const ButtonInner = <T extends ElementType = "button">(
 };
 
 export const Button = forwardRef(ButtonInner) as <T extends ElementType = "button">(
-    props: ButtonProps<T> & { ref?: ForwardedRef<any> },
+    props: ButtonProps<T> & { ref?: ForwardedRef<ComponentRef<T>> },
 ) => ReactElement;

@@ -70,4 +70,3 @@ export const useModalStore = create<ModalStore>()((set) => ({
 
 export const openModal = <K extends ModalName>(name: K, ...args: OpenArgs<K>) =>
     useModalStore.getState().openModal(name, ...args);
-export const closeModal = useModalStore.getState().closeModal;

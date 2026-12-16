@@ -1,16 +1,18 @@
+import styles from "./ProductsPage.module.scss";
 import { useCallback, useMemo, useState } from "react";
 import { Link } from "react-router";
-import { Button, Flex, Input, Select } from "@/shared/ui";
+import { Button, Dropdown, Flex, Input, Select } from "@/shared/ui";
 import { exportPriceList } from "@/features/product";
 import {
     useProducts,
     useDeleteProduct,
     type ProductListItem,
     useImportProducts,
+    Ean13Barcode,
 } from "@/entities/product";
 import { useCategories } from "@/entities/category";
 import { useSuppliers } from "@/entities/supplier";
-import { confirm, useModalStore } from "@/shared/lib/stores";
+import { confirm, openModal } from "@/shared/lib/stores";
 
 export const ProductsPage = () => {
     const [search, setSearch] = useState("");
@@ -22,7 +24,6 @@ export const ProductsPage = () => {
     const { data: categories = [] } = useCategories();
     const { data: suppliers = [] } = useSuppliers();
     const { mutateAsync: deleteProduct } = useDeleteProduct();
-    const openModal = useModalStore((s) => s.openModal);
 
     const handleExport = async () => {
         setIsExporting(true);
@@ -75,12 +76,9 @@ export const ProductsPage = () => {
         [deleteProduct],
     );
 
-    const updateHandle = useCallback(
-        (productId: number) => {
-            openModal("updateProduct", { productId });
-        },
-        [openModal],
-    );
+    const updateHandle = (productId: number) => {
+        openModal("updateProduct", { productId });
+    };
 
     return (
         <Flex direction="column" gap="lg">
@@ -149,37 +147,50 @@ export const ProductsPage = () => {
                     </thead>
                     <tbody>
                         {filteredProducts.map((item) => (
-                            <tr key={item.product_id}>
-                                <td className="muted">{item.sku}</td>
-                                <td>
-                                    <Link to={`/product/${item.product_id}`} className={"link"}>
-                                        {item.product_name}
-                                    </Link>
-                                </td>
-                                <td>{item.category_name || "—"}</td>
-                                <td>{item.company_name || "—"}</td>
-                                <td>{item.purchase_price} ₽</td>
-                                <td>{item.sale_price} ₽</td>
-                                <td>
-                                    {item.total_quantity} {item.unit}.
-                                </td>
-                                <td>
-                                    <Flex gap="xs">
-                                        <Button
-                                            variant="secondary"
-                                            onClick={() => updateHandle(item.product_id)}
-                                        >
-                                            Изменить
-                                        </Button>
-                                        <Button
-                                            variant="secondary"
-                                            onClick={() => void deleteHandle(item)}
-                                        >
-                                            Удалить
-                                        </Button>
-                                    </Flex>
-                                </td>
-                            </tr>
+                            <Dropdown
+                                key={item.product_id}
+                                trigger={
+                                    <tr className={styles.row}>
+                                        <td className="muted">{item.sku}</td>
+                                        <td>
+                                            <Link
+                                                to={`/product/${item.product_id}`}
+                                                className={"link"}
+                                                onMouseDown={(e) => e.stopPropagation()}
+                                            >
+                                                {item.product_name}
+                                            </Link>
+                                        </td>
+                                        <td>{item.category_name || "—"}</td>
+                                        <td>{item.company_name || "—"}</td>
+                                        <td>{item.purchase_price} ₽</td>
+                                        <td>{item.sale_price} ₽</td>
+                                        <td>
+                                            {item.total_quantity} {item.unit}.
+                                        </td>
+                                        <td>
+                                            <Flex gap="xs">
+                                                <Button
+                                                    variant="secondary"
+                                                    onClick={() => updateHandle(item.product_id)}
+                                                    onMouseDown={(e) => e.stopPropagation()}
+                                                >
+                                                    Изменить
+                                                </Button>
+                                                <Button
+                                                    variant="secondary"
+                                                    onClick={() => void deleteHandle(item)}
+                                                    onMouseDown={(e) => e.stopPropagation()}
+                                                >
+                                                    Удалить
+                                                </Button>
+                                            </Flex>
+                                        </td>
+                                    </tr>
+                                }
+                            >
+                                <Ean13Barcode value={item.barcode} />
+                            </Dropdown>
                         ))}
                     </tbody>
                 </table>

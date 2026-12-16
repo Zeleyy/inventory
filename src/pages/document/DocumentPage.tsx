@@ -7,7 +7,7 @@ import {
     DocumentType,
     DocumentStatus,
 } from "@/entities/document";
-import { confirm, useModalStore } from "@/shared/lib/stores";
+import { confirm, openModal } from "@/shared/lib/stores";
 import { toast } from "sonner";
 import { exportObjectsToXlsx } from "@/shared/lib/utils";
 
@@ -29,7 +29,6 @@ const DOC_STATUS_LABELS: Record<DocumentStatus, string> = {
 
 export const DocumentPage = () => {
     const { documentId } = useLoaderData<{ documentId: number }>();
-    const openModal = useModalStore((s) => s.openModal);
 
     const { data: doc, isLoading } = useDocument(documentId);
     const { mutateAsync: postDocument, isPending: isPosting } = usePostDocument();

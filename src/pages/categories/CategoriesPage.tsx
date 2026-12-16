@@ -1,13 +1,12 @@
 import { useCallback, useMemo, useState } from "react";
 import { Button, Flex, Input } from "@/shared/ui";
 import { useCategories, useDeleteCategory, type Category } from "@/entities/category";
-import { confirm, useModalStore } from "@/shared/lib/stores";
+import { confirm, openModal } from "@/shared/lib/stores";
 
 export const CategoriesPage = () => {
     const [search, setSearch] = useState("");
     const { data: categories } = useCategories();
     const { mutate: deleteCateogry } = useDeleteCategory();
-    const openModal = useModalStore((s) => s.openModal);
 
     const filteredCategory = useMemo(() => {
         return categories === undefined
@@ -34,12 +33,9 @@ export const CategoriesPage = () => {
         [deleteCateogry],
     );
 
-    const updateHandle = useCallback(
-        async (categoryId: number) => {
-            openModal("updateCategory", { categoryId });
-        },
-        [openModal],
-    );
+    const updateHandle = (categoryId: number) => {
+        openModal("updateCategory", { categoryId });
+    };
 
     return (
         <Flex direction="column" gap="lg">
@@ -78,7 +74,7 @@ export const CategoriesPage = () => {
                                     <Flex gap="xs">
                                         <Button
                                             variant="secondary"
-                                            onClick={() => void updateHandle(category.category_id)}
+                                            onClick={() => updateHandle(category.category_id)}
                                         >
                                             Изменить
                                         </Button>

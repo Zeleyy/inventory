@@ -35,12 +35,13 @@ export const useUsers = () => {
                 `,
             );
 
-            return users.map((u) => ({
-                ...u,
-                roles: userRoles
-                    .filter((ur) => ur.user_id === u.user_id)
-                    .map(({ role_id, role_name }) => ({ role_id, role_name })),
-            }));
+            return users.map((u) =>
+                Object.assign(u, {
+                    roles: userRoles
+                        .filter((ur) => ur.user_id === u.user_id)
+                        .map(({ role_id, role_name }) => ({ role_id, role_name })),
+                }),
+            );
         },
     });
 };

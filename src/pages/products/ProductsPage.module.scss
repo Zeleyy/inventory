@@ -1,0 +1,8 @@
+.row {
+    cursor: pointer;
+
+    &:active,
+    &:hover {
+        background-color: var(--bg-secondary);
+    }
+}

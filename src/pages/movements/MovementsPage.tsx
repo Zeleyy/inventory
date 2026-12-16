@@ -5,7 +5,7 @@ import { Flex, Button, InputLabel, Select } from "@/shared/ui";
 import { exportWeeklyMovements } from "@/features/movement";
 import { MovementType, useMovements } from "@/entities/movement";
 import { useWarehouses } from "@/entities/warehouse";
-import { useModalStore } from "@/shared/lib/stores";
+import { openModal } from "@/shared/lib/stores";
 
 const TYPE_LABELS: Record<MovementType, string> = {
     [MovementType.Receipt]: "Приёмка",
@@ -29,8 +29,6 @@ const formatMovementDate = (isoDate: string) => {
 };
 
 export const MovementsPage = () => {
-    const openModal = useModalStore((s) => s.openModal);
-
     const [search, setSearch] = useState("");
     const [warehouseId, setWarehouseId] = useState<number | null>(null);
     const [operation, setOperation] = useState<MovementType | null>(null);

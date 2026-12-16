@@ -1,13 +1,12 @@
 import { useCallback, useMemo, useState } from "react";
 import { Button, Flex, Input } from "@/shared/ui";
 import { useWarehouses, useDeleteWarehouse, type Warehouse } from "@/entities/warehouse";
-import { confirm, useModalStore } from "@/shared/lib/stores";
+import { confirm, openModal } from "@/shared/lib/stores";
 
 export const WarehousesPage = () => {
     const [search, setSearch] = useState("");
     const { data: warehouses } = useWarehouses();
     const { mutateAsync: deleteWarehouse } = useDeleteWarehouse();
-    const openModal = useModalStore((s) => s.openModal);
 
     const filteredWarehouses = useMemo(() => {
         const query = search.trim().toLowerCase();
@@ -35,12 +34,9 @@ export const WarehousesPage = () => {
         [deleteWarehouse],
     );
 
-    const updateHandle = useCallback(
-        (warehouseId: number) => {
-            openModal("updateWarehouse", { warehouseId });
-        },
-        [openModal],
-    );
+    const updateHandle = (warehouseId: number) => {
+        openModal("updateWarehouse", { warehouseId });
+    };
 
     return (
         <Flex direction="column" gap="lg">

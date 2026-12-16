@@ -106,6 +106,8 @@ export const routes: RouteObject[] = [
 
             { path: "reports", ...page(() => import("@/pages/reports"), "ReportsPage") },
 
+            { path: "barcode", ...page(() => import("@/pages/barcode"), "BarcodePage") },
+
             { path: "*", ...page(() => import("@/pages/not-found"), "NotFoundPage") },
         ],
     },
