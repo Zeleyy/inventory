@@ -1,7 +1,7 @@
 {
     "name": "inventory",
     "private": true,
-    "version": "0.2.2",
+    "version": "0.3.0",
     "type": "module",
     "scripts": {
         "dev": "vite",
@@ -40,7 +40,7 @@
         "oxlint-tsgolint": "^7.0.2009",
         "sass-embedded": "^1.109.0",
         "typescript": "~7.0.2",
-        "vite": "^8.4.3",
+        "vite": "^8.4.4",
         "vite-plugin-minify": "^4.0.0"
     }
 }
