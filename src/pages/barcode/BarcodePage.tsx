@@ -73,9 +73,9 @@ export const BarcodePage = () => {
 
                     if (newValue.length === 13) {
                         setSearchBarcode(newValue);
+                        e.currentTarget.select();
                     }
                 }}
-
                 onKeyDown={handleKeyDown}
             />
 

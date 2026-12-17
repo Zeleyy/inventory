@@ -3,6 +3,7 @@ import type { Product, ProductInput } from "./types";
 import { getDb, queryClient } from "@/shared/api";
 import { productKeys, writeProductAudit } from "../api";
 import { useAuthStore } from "@/entities/auth";
+import { normalizeBarcode } from "../lib";
 
 export const useUpdateProduct = () => {
     const user = useAuthStore((s) => s.user);
@@ -18,6 +19,7 @@ export const useUpdateProduct = () => {
             if ((dup[0]?.count ?? 0) > 0) {
                 throw new Error(`Артикул "${update.sku}" уже занят другим товаром`);
             }
+            let barcode = normalizeBarcode(update.barcode);
 
             const oldRows = await db.select<Product[]>(
                 "SELECT * FROM products WHERE product_id = $1",
@@ -36,8 +38,9 @@ export const useUpdateProduct = () => {
                         sale_price = $6,
                         unit = $7,
                         min_stock = $8,
-                        min_order_qty = $9
-                    WHERE product_id = $10
+                        min_order_qty = $9,
+                        barcode = COALESCE($10, barcode)
+                    WHERE product_id = $11
                 `,
                 [
                     update.sku.trim(),
@@ -49,6 +52,7 @@ export const useUpdateProduct = () => {
                     update.unit.trim() || "шт",
                     update.min_stock,
                     update.min_order_qty,
+                    barcode,
                     productId,
                 ],
             );

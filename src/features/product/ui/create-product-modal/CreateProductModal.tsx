@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { ModalComponentProps } from "@/shared/lib/stores";
 import { Button, Flex, InputLabel, Modal, Select } from "@/shared/ui";
-import { useCreateProduct } from "@/entities/product";
+import { useCreateProduct, validateBarcode } from "@/entities/product";
 import { useCategories } from "@/entities/category";
 import { useSuppliers } from "@/entities/supplier";
 import { toast } from "sonner";
@@ -21,6 +21,7 @@ export const CreateProductModal = ({ onClose }: ModalComponentProps<"createProdu
         unit: "шт",
         minStock: "0",
         minOrderQty: "1",
+        barcode: "",
     });
 
     const handleCreate = () => {
@@ -61,6 +62,7 @@ export const CreateProductModal = ({ onClose }: ModalComponentProps<"createProdu
                 unit: draft.unit.trim() || "шт",
                 min_stock: minStock,
                 min_order_qty: minOrderQty,
+                barcode: draft.barcode && validateBarcode(draft.barcode) ? draft.barcode : null,
             },
             {
                 onSuccess: () => onClose(),
@@ -177,6 +179,24 @@ export const CreateProductModal = ({ onClose }: ModalComponentProps<"createProdu
                         onChange={(e) => setDraft((p) => ({ ...p, minOrderQty: e.target.value }))}
                     />
                 </Flex>
+
+                <InputLabel
+                    label="Штрих-код"
+                    placeholder="0000000000000 (Сгенерируется автоматически если оставить пустым)"
+                    value={draft.barcode}
+                    onChange={(e) =>
+                        setDraft((p) => ({
+                            ...p,
+                            barcode: e.target.value.replace(/\D/g, "").slice(0, 13),
+                        }))
+                    }
+                    error={
+                        validateBarcode(draft.barcode)
+                            ? undefined
+                            : "Неверный формат штрих-кода он не сохраниться"
+                    }
+                    maxLength={13}
+                />
             </Flex>
         </Modal>
     );

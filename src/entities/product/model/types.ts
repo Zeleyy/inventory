@@ -19,7 +19,9 @@ export interface ProductListItem extends Product {
     total_quantity: number;
 }
 
-export type ProductInput = Omit<Product, "product_id" | "created_at">;
+export type ProductInput = Omit<Product, "product_id" | "created_at" | "barcode"> & {
+    barcode: string | null;
+};
 
 export interface ProductDetail extends Product {
     category_name: string | null;

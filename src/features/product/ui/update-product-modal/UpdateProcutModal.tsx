@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { ModalComponentProps } from "@/shared/lib/stores";
 import { Button, Flex, InputLabel, Modal, Select, SpinnerLoader } from "@/shared/ui";
-import { useProduct, useUpdateProduct } from "@/entities/product";
+import { useProduct, useUpdateProduct, validateBarcode } from "@/entities/product";
 import { useCategories } from "@/entities/category";
 import { useSuppliers } from "@/entities/supplier";
 import { toast } from "sonner";
@@ -25,6 +25,7 @@ export const UpdateProductModal = ({
         unit: "шт",
         minStock: "0",
         minOrderQty: "1",
+        barcode: "",
     });
 
     const [filledFor, setFilledFor] = useState<number | null>(null);
@@ -41,6 +42,7 @@ export const UpdateProductModal = ({
             unit: product.unit,
             minStock: String(product.min_stock),
             minOrderQty: String(product.min_order_qty),
+            barcode: product.barcode,
         });
     }
 
@@ -91,6 +93,7 @@ export const UpdateProductModal = ({
                     unit: draft.unit.trim() || "шт",
                     min_stock: minStock,
                     min_order_qty: minOrderQty,
+                    barcode: draft.barcode && validateBarcode(draft.barcode) ? draft.barcode : null,
                 },
             },
             {
@@ -213,6 +216,24 @@ export const UpdateProductModal = ({
                             }
                         />
                     </Flex>
+
+                    <InputLabel
+                        label="Штрих-код"
+                        placeholder="0000000000000 (Сгенерируется автоматически если оставить пустым)"
+                        value={draft.barcode}
+                        onChange={(e) =>
+                            setDraft((p) => ({
+                                ...p,
+                                barcode: e.target.value.replace(/\D/g, "").slice(0, 13),
+                            }))
+                        }
+                        error={
+                            validateBarcode(draft.barcode)
+                                ? undefined
+                                : "Неверный формат штрих-кода он не сохраниться"
+                        }
+                        maxLength={13}
+                    />
                 </Flex>
             )}
         </Modal>

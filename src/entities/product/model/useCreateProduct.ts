@@ -2,6 +2,7 @@ import { getDb, queryClient } from "@/shared/api";
 import { useMutation } from "@tanstack/react-query";
 import type { ProductInput } from "./types";
 import { productKeys, writeProductAudit } from "../api";
+import { normalizeBarcode } from "../lib";
 
 export const useCreateProduct = () => {
     return useMutation({
@@ -15,6 +16,7 @@ export const useCreateProduct = () => {
             if ((dup[0]?.count ?? 0) > 0) {
                 throw new Error(`Товар с артикулом "${data.sku}" уже существует`);
             }
+            let barcode = normalizeBarcode(data.barcode);
 
             const result = await db.execute(
                 `
@@ -27,9 +29,10 @@ export const useCreateProduct = () => {
                         sale_price,
                         unit,
                         min_stock,
-                        min_order_qty
+                        min_order_qty,
+                        barcode
                     )
-                    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+                    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
                 `,
                 [
                     data.sku.trim(),
@@ -41,6 +44,7 @@ export const useCreateProduct = () => {
                     data.unit.trim() || "шт",
                     data.min_stock,
                     data.min_order_qty,
+                    barcode,
                 ],
             );
 
