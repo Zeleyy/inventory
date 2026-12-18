@@ -1,5 +1,7 @@
 export * from "./types";
 
+export { useBarcodeStore } from "./useBarcodeStore";
+
 export { useProducts } from "./useProducts";
 export { useProductByBarcode } from "./useProductByBarcode";
 export { useProduct } from "./useProduct";

@@ -1,12 +1,15 @@
 import styles from "./BarcodePage.module.scss";
-import { Ean13Barcode, useProductByBarcode } from "@/entities/product";
-import { EmptyState, Flex, Input, SpinnerLoader } from "@/shared/ui";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Link } from "react-router";
+import clsx from "clsx";
+import { EmptyState, Flex, Input, SpinnerLoader } from "@/shared/ui";
+import { Ean13Barcode, useBarcodeStore, useProductByBarcode } from "@/entities/product";
 
 export const BarcodePage = () => {
     const inputRef = useRef<HTMLInputElement>(null);
-    const [code, setCode] = useState("");
-    const [searchBarcode, setSearchBarcode] = useState("");
+    const barcode = useBarcodeStore((s) => s.barcode);
+    const setBarcode = useBarcodeStore((s) => s.setBarcode);
+    const [searchBarcode, setSearchBarcode] = useState(barcode);
     const { data: product, isLoading } = useProductByBarcode(searchBarcode);
 
     useEffect(() => {
@@ -43,28 +46,28 @@ export const BarcodePage = () => {
         (e: React.KeyboardEvent<HTMLInputElement>) => {
             if (e.key === "Enter") {
                 e.preventDefault();
-                if (!code.trim()) return;
+                const value = e.currentTarget.value.trim();
+                if (!value) return;
 
-                setSearchBarcode(code.trim());
-
+                setSearchBarcode(value);
                 inputRef.current?.select();
             }
         },
-        [inputRef, code, setSearchBarcode],
+        [setSearchBarcode],
     );
 
     return (
         <>
             <Input
                 ref={inputRef}
-                value={code}
+                value={barcode}
                 type="text"
                 maxLength={13}
                 placeholder="Начните ввод или отсканируйте штрих-код"
                 onFocus={(e) => e.currentTarget.select()}
                 onChange={(e) => {
                     const newValue = e.target.value.replace(/\D/g, "");
-                    setCode(newValue);
+                    setBarcode(newValue);
 
                     if (!newValue) {
                         setSearchBarcode("");
@@ -88,7 +91,12 @@ export const BarcodePage = () => {
                     <EmptyState title="Ничего не найдено" />
                 ) : (
                     <Flex direction="column" gap="sm" className="card" fullWidth>
-                        <h2>{product.product_name}</h2>
+                        <Link
+                            to={`/product/${product.category_id}`}
+                            className={clsx("link", styles.title)}
+                        >
+                            {product.product_name}
+                        </Link>
 
                         <div className={styles.grid}>
                             <Flex direction="column" gap="sm" className="card">

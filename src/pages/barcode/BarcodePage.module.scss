@@ -1,3 +1,8 @@
+.title {
+    font-size: var(--font-size-2xl);
+    font-weight: var(--font-weight-semibold);
+}
+
 .grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
